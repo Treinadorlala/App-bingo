@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo</title>
-<link rel="stylesheet" href="css/app.css?v=5">
+<link rel="stylesheet" href="css/app.css?v=6">
 </head>
 <body>
 <main>
@@ -66,7 +66,8 @@
   <h2>Entrar na festa</h2>
   <form id="form-entrar">
     <label>Seu nome ou apelido<input name="nome" maxlength="20" autocomplete="off" required></label>
-    <button>Pegar minha cartela</button>
+    <button value="app">Pegar minha cartela</button>
+    <button value="papel" class="leve">Tenho cartela de papel</button>
   </form>
 </section>
 <section id="cartela" hidden>
@@ -79,6 +80,7 @@
   <button id="mostrar">Bati! Mostrar para conferir</button>
   <button id="limpar" class="leve">Limpar marcas</button>
   <button id="sair" class="leve">Sair da festa</button>
+  <button id="trocar-papel" class="leve">Usar cartela de papel</button>
   <button id="volta-globo" class="leve">Voltar ao globo</button>
 </section>
 <section id="conferir" hidden>
@@ -86,6 +88,7 @@
   <p id="regra"></p>
   <button id="ler">Ler QR da cartela</button>
   <video id="video" playsinline muted hidden></video>
+  <button id="conferir-papel" class="leve">Fotografar cartela de papel</button>
   <form id="form-conferir">
     <label>Ou digite o código da cartela<input name="codigo" maxlength="12" autocomplete="off" autocapitalize="characters" required></label>
     <button class="leve">Conferir código</button>
@@ -96,6 +99,16 @@
     <div id="grade-conferida" class="cartela"></div>
   </div>
   <button id="fechar-conferir" class="leve">Voltar ao globo</button>
+</section>
+<section id="papel" hidden>
+  <h2>Cartela de papel</h2>
+  <p>Fotografe de frente, com boa luz, pegando só os números.</p>
+  <label class="botao">Tirar ou escolher foto<input id="foto" type="file" accept="image/*" hidden></label>
+  <p id="status-foto" role="status"></p>
+  <div id="grade-papel" class="cartela"></div>
+  <p id="falta-papel" role="status"></p>
+  <button id="salvar-papel">Salvar cartela</button>
+  <button id="voltar-papel" class="leve">Voltar</button>
 </section>
 <p id="aviso" role="alert"></p>
 </main>
@@ -114,15 +127,16 @@
     <button value="sim">Confirmar</button>
   </form>
 </dialog>
-<script src="js/jogo.js?v=5"></script>
-<script src="js/globo.js?v=5"></script>
-<script src="js/cartela.js?v=5"></script>
-<script src="js/vendor/qrcode.js?v=5"></script>
-<script src="js/vendor/jsQR.js?v=5"></script>
-<script src="js/vendor/peerjs.js?v=5"></script>
-<script src="js/conexao.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
-<script src="js/cartelas-tela.js?v=5"></script>
+<script src="js/jogo.js?v=6"></script>
+<script src="js/globo.js?v=6"></script>
+<script src="js/cartela.js?v=6"></script>
+<script src="js/vendor/qrcode.js?v=6"></script>
+<script src="js/vendor/jsQR.js?v=6"></script>
+<script src="js/vendor/peerjs.js?v=6"></script>
+<script src="js/conexao.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
+<script src="js/foto.js?v=6"></script>
+<script src="js/cartelas-tela.js?v=6"></script>
 <script>abrir()</script>
 </body>
 </html>

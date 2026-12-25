@@ -37,7 +37,7 @@ function receber(c,d){
     const codigo=limparCodigo(d.codigo),nome=String(d.nome??'').trim().slice(0,20);
     if(!codigo||!nome||(!ligados.has(c)&&ligados.size>=60)) return;
     // o mesmo jogador que reconectou substitui a ligação antiga
-    for(const [outra,j] of ligados) if(j.codigo===codigo&&outra!==c){ligados.delete(outra);outra.close()}
+    for(const [outra,j] of ligados) if(j.codigo===codigo&&j.nome===nome&&outra!==c){ligados.delete(outra);outra.close()}
     ligados.set(c,{nome,codigo,visto:Date.now()});
     mostrarLigados();c.send(estado(codigo));
   }
@@ -57,7 +57,7 @@ function declarar({nome,codigo}){
   r.vencedores??=[];
   if(r.campeao) return res;
   // empate só vale para quem bateu na mesma pedra
-  if(!r.vencedores.some(v=>v.codigo===codigo)){
+  if(!r.vencedores.some(v=>v.codigo===codigo&&v.nome===nome)){
     r.vencedores.push({nome,codigo});delete r.desempate;
     salvar();
   }

@@ -9,8 +9,19 @@ function novoCodigo(){
 // aceita "abc 234", "ABC-234" ou o texto lido do QR; devolve null se não for código
 function limparCodigo(texto){
   const c=String(texto).toUpperCase().replace(/^\s*BINGO:/,'').replace(/[\s-]/g,'');
+  if(gradeDePapel(c)) return c;
   return c.length===6&&[...c].every(x=>ALFABETO.includes(x))?c:null;
 }
+// Cartela de papel: o próprio código leva os 24 números ("F" + 2 dígitos cada).
+function gradeDePapel(codigo){
+  if(!/^F\d{48}$/.test(codigo)) return null;
+  const n=codigo.slice(1).match(/\d\d/g).map(Number);
+  if(new Set(n).size!==24||!n.every(x=>x>=1&&x<=75)) return null;
+  n.splice(12,0,0);
+  return [0,1,2,3,4].map(r=>n.slice(r*5,r*5+5));
+}
+const codigoDaGrade=grade=>'F'+grade.flat().filter((_,i)=>i!==12).map(n=>String(n).padStart(2,'0')).join('');
+const dePapel=codigo=>codigo.length>6;
 function gerador(texto){
   let h=2166136261;
   for(const ch of texto) h=Math.imul(h^ch.charCodeAt(0),16777619);
@@ -23,6 +34,7 @@ function gerador(texto){
 }
 // 5 linhas x 5 colunas; 0 é o centro livre
 function cartela(codigo){
+  if(dePapel(codigo)) return gradeDePapel(codigo);
   const sorte=gerador(codigo),colunas=[];
   for(let c=0;c<5;c++){
     const faixa=Array.from({length:15},(_,i)=>c*15+i+1),col=[];
@@ -40,4 +52,4 @@ function conferir(grade,pedras,forma){
   const faltam=grupos.map(g=>g.filter(n=>!saiu.has(n))).sort((a,b)=>a.length-b.length)[0];
   return {ganhou:!faltam.length,faltam:faltam.sort((a,b)=>a-b)};
 }
-if(typeof module!=='undefined') module.exports={novoCodigo,limparCodigo,cartela,conferir};
+if(typeof module!=='undefined') module.exports={codigoDaGrade,novoCodigo,limparCodigo,cartela,conferir};

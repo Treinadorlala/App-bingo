@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert');
-const {novoCodigo,limparCodigo,cartela,conferir}=require('../js/cartela.js');
+const {codigoDaGrade,novoCodigo,limparCodigo,cartela,conferir}=require('../js/cartela.js');
 
 test('cartela: mesmo código dá os mesmos números, colunas nas faixas, sem repetir',()=>{
   for(let k=0;k<500;k++){
@@ -30,4 +30,11 @@ test('conferência por linha, coluna, qualquer e cheia',()=>{
   assert.ok(conferir(g,g[2].filter(n=>n),'linha').ganhou,'centro livre');
   assert.ok(conferir(g,tudo,'cheia').ganhou);
   assert.deepStrictEqual(conferir(g,tudo.slice(1),'cheia'),{ganhou:false,faltam:[tudo[0]]});
+});
+test('cartela de papel vai e volta pelo código; repetida ou fora de 1-75 é recusada',()=>{
+  const g=cartela('ABC234'),c=codigoDaGrade(g);
+  assert.strictEqual(limparCodigo('BINGO:'+c),c);
+  assert.deepStrictEqual(cartela(c),g);
+  assert.strictEqual(limparCodigo('F'+'01'.repeat(24)),null);
+  assert.strictEqual(limparCodigo('F99'+c.slice(3)),null);
 });

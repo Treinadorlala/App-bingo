@@ -59,7 +59,7 @@ function abrirCartelaJogador(){
   $('dono').textContent=jogador.nome;
   $('retorno').textContent='';
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=false;
-  $('volta-globo').hidden=true;$('bati-org').hidden=true;
+  $('volta-globo').hidden=true;$('bati-org').hidden=true;$('trocar-papel').hidden=true;
   tela('cartela');
   pintarCartela();
   conectarJogador();
@@ -85,6 +85,7 @@ function abrirCartelaOrganizador(){
   }
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
   // na marcação na mão o botão aparece sempre, para não entregar a batida
+  $('trocar-papel').hidden=false;
   $('volta-globo').hidden=false;$('bati-org').hidden=r.auto&&!res.ganhou;
   tela('cartela');
 }
@@ -99,9 +100,13 @@ $('form-entrar').onsubmit=e=>{
   e.preventDefault();
   const nome=new FormData(e.target).get('nome').trim();
   if(!nome)return;
-  sairDaConexao();
-  jogador={festa:$('entrar').dataset.festa,nome,codigo:novoCodigo(),marcas:[]};
-  guardar();e.target.reset();abrirCartelaJogador();
+  const usar=codigo=>{
+    sairDaConexao();
+    jogador={festa:$('entrar').dataset.festa,nome,codigo,marcas:[]};
+    guardar();e.target.reset();abrirCartelaJogador();
+  };
+  if(e.submitter?.value==='papel') abrirPapel(usar,()=>tela('entrar'));
+  else usar(novoCodigo());
 };
 $('form-codigo').onsubmit=e=>{
   e.preventDefault();
@@ -112,6 +117,7 @@ $('mostrar').onclick=()=>{
   if(conectado()) return baterConectado();
   desenharQR($('qr-cartela'),'BINGO:'+jogador.codigo);
   $('codigo-cartela').textContent=jogador.codigo;
+  $('codigo-cartela').parentElement.hidden=dePapel(jogador.codigo);
   $('prova').showModal();
 };
 $('limpar').onclick=()=>confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
@@ -127,7 +133,7 @@ function fecharCamera(){
 function mostrarResultado(codigo){
   const grade=cartela(codigo),r=rodada(),res=conferir(grade,r.pedras,r.forma),saiu=new Set(r.pedras);
   $('resultado').hidden=false;
-  $('veredito').textContent=res.ganhou?'BATEU! Cartela '+codigo:
+  $('veredito').textContent=res.ganhou?'BATEU! Cartela '+(dePapel(codigo)?'de papel':codigo):
     'Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
   $('veredito').className=res.ganhou?'bateu':'';
   desenharCartela($('grade-conferida'),grade,n=>saiu.has(n));
@@ -162,6 +168,13 @@ async function ler(){
   })();
 }
 $('ler').onclick=ler;
+$('conferir-papel').onclick=()=>{
+  fecharCamera();
+  abrirPapel(codigo=>{tela('conferir');mostrarResultado(codigo)},()=>tela('conferir'));
+};
+$('trocar-papel').onclick=()=>abrirPapel(codigo=>{
+  festa.minha=codigo;delete rodada().minhas;salvar();abrirCartelaOrganizador();
+},abrirCartelaOrganizador);
 $('form-conferir').onsubmit=e=>{
   e.preventDefault();fecharCamera();
   const codigo=limparCodigo(new FormData(e.target).get('codigo'));

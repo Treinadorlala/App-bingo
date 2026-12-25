@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Onda 3 funcionando no teste do dono. Ajuste publicado: marcação na mão é o padrão; automática é opcional por rodada (na mão, não há aviso de "falta 1" nem de cartela completa). Próxima: onda 4 (cartela física por foto).
+Onda 4 (cartela de papel por foto) publicada. Em amostra desenhada no computador a leitura acertou 21 de 24; falta testar com cartela real. O dono ainda vai testar o ajuste de marcação na mão. Próxima: onda 5 (imprimir, instalar, confete).
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
@@ -96,6 +96,9 @@ js/cartela.js (cartela gerada de um código de 6 caracteres, conferência), js/c
 
 ## Código (onda 3)
 js/conexao.js (modo conectado, PeerJS 1.5.5 em js/vendor, licença MIT). O organizador confere as batidas e envia o estado; jogadores e organizador trocam um sinal a cada 3 s e desistem de quem fica mudo. Sem conexão, a cartela volta a ser marcada na mão.
+
+## Código (onda 4)
+js/foto.js (foto, leitura com Tesseract.js 5.1.1 guardado em js/vendor/ocr, licença Apache 2.0; a foto não sai do celular). A cartela de papel vira o código "F" + 48 dígitos, que usa a mesma conferência das outras.
 
 ## Terreno pesquisado
 Jogo de azar com exploração comercial é proibido no Brasil. O PL 2.234/2022, que libera bingos, não tem aprovação final confirmada (conferir no Senado). Bingo beneficente pode exigir autorização. Confirmar antes de vender o app para eventos com cartela paga.
