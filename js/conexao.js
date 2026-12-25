@@ -6,7 +6,7 @@ const novoPeer=id=>new Peer(id,window.OPCOES_PEER??{});
 const temRede=()=>typeof Peer!=='undefined'&&location.protocol.startsWith('http');
 
 /* ---------- organizador ---------- */
-let anfitriao=null;
+let anfitriao=null,ponte=null;
 const ligados=new Map(); // conexão -> {nome,codigo}
 
 const pedrasVisiveis=()=>girando?rodada().pedras.slice(0,-1):rodada().pedras;
@@ -17,10 +17,8 @@ function conectarAnfitriao(){
   manterTelaAcesa();
   const peer=anfitriao=novoPeer(idDaFesta(festa.codigo));
   peer.on('open',mostrarLigados);
-  peer.on('connection',c=>{
-    c.on('data',d=>{const j=ligados.get(c);if(j)j.visto=Date.now();receber(c,d)});
-    c.on('close',()=>{ligados.delete(c);mostrarLigados()});
-  });
+  peer.on('connection',atender);
+  ponte??=ponteAnfitriao(festa.codigo,atender);
   peer.on('disconnected',()=>setTimeout(()=>{if(anfitriao===peer&&!peer.destroyed)peer.reconnect()},3000));
   peer.on('error',e=>{
     // logo após recarregar, o servidor ainda pode achar que o código está em uso
@@ -30,6 +28,10 @@ function conectarAnfitriao(){
     }
     mostrarLigados();
   });
+}
+function atender(c){
+  c.on('data',d=>{const j=ligados.get(c);if(j)j.visto=Date.now();receber(c,d)});
+  c.on('close',()=>{ligados.delete(c);mostrarLigados()});
 }
 function receber(c,d){
   if(!festa||typeof d!=='object'||!d) return;
@@ -78,7 +80,7 @@ function mostrarLigados(){
   if(!festa) return;
   const n=ligados.size;
   $('ligados').textContent=!temRede()?'Modo sem conexão.':
-    !anfitriao?.open?'Conectando... sem conexão, confira pelo QR.':
+    !anfitriao?.open&&!n?'Conectando... sem conexão, confira pelo QR.':
     n===1?'1 jogador conectado':`${n} jogadores conectados`;
   mostrarPorUm();
 }
@@ -134,17 +136,23 @@ function atualizarConexao(){
 function encerrarConexao(){
   for(const c of ligados.keys()) if(c.open) c.send({t:'fim'});
   const peer=anfitriao;anfitriao=null;ligados.clear();
-  if(peer) setTimeout(()=>peer.destroy(),500);
+  const antiga=ponte;ponte=null;
+  setTimeout(()=>{peer?.destroy();antiga?.fechar()},500);
 }
 
 /* ---------- jogador ---------- */
-let meuPeer=null,linhaDireta=null,jogo=null,tentativa=0,ouvidoEm=0;
+let pelaPonte=false,esperaPonte=0,meuPeer=null,linhaDireta=null,jogo=null,tentativa=0,ouvidoEm=0;
 const conectado=()=>!!(linhaDireta?.open&&jogo);
 
 function conectarJogador(){
   if(!jogador||!temRede()) return;
   if(linhaDireta?.open) return;
   clearTimeout(tentativa);
+  if(pelaPonte) return ligarPonte();
+  if(!esperaPonte&&typeof mqtt!=='undefined') esperaPonte=setTimeout(()=>{
+    esperaPonte=0;
+    if(jogador&&!linhaDireta?.open){pelaPonte=true;clearTimeout(tentativa);const p=meuPeer;meuPeer=null;linhaDireta=null;p?.destroy();ligarPonte()}
+  },6000);
   if(!meuPeer||meuPeer.destroyed){
     const peer=meuPeer=novoPeer();
     peer.on('open',()=>{if(meuPeer===peer)ligar()});
@@ -154,8 +162,18 @@ function conectarJogador(){
 }
 function repetir(){
   clearTimeout(tentativa);
+  pelaPonte=false; // caiu: tenta a ligação direta de novo antes da ponte
   linhaDireta=null;jogo=null;pintarCartela();
   if(jogador) tentativa=setTimeout(conectarJogador,5000);
+}
+function ligarPonte(){
+  linhaDireta?.close();
+  const c=linhaDireta=ponteJogador(jogador.festa);
+  clearTimeout(tentativa);
+  c.on('open',()=>{if(linhaDireta===c) c.send({t:'entrar',nome:jogador.nome,codigo:jogador.codigo})});
+  c.on('data',d=>{if(linhaDireta===c)ouvir(d)});
+  // sem resposta do organizador, pergunta de novo
+  tentativa=setTimeout(()=>{if(linhaDireta===c&&!jogo){c.close();repetir()}},9000);
 }
 function ligar(){
   linhaDireta?.close();
@@ -213,6 +231,8 @@ function baterConectado(){
 }
 function sairDaConexao(){
   clearTimeout(tentativa);
+  clearTimeout(esperaPonte);esperaPonte=0;pelaPonte=false;
+  linhaDireta?.close();
   const peer=meuPeer;meuPeer=null;linhaDireta=null;jogo=null;
   peer?.destroy();
 }
@@ -225,7 +245,7 @@ setInterval(()=>{
     else if(c.open) c.send({t:'oi'});
   }
   if(linhaDireta?.open&&jogo){
-    if(agora-ouvidoEm>10000){const peer=meuPeer;meuPeer=null;linhaDireta=null;peer?.destroy();repetir()}
+    if(agora-ouvidoEm>10000){const peer=meuPeer;meuPeer=null;peer?.destroy();linhaDireta.close();repetir()}
     else linhaDireta.send({t:'oi'});
   }
 },3000);

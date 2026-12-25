@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Versão publicada e layout do globo aprovado pelo dono. Ainda sem confirmação em aparelho real: impressão, instalação no celular e a forma "Quantidade de pedras".
+Na festa, iPhones conectavam e Android não. Publicado caminho reserva: se a ligação direta não abrir em 6 s, o jogador conecta pelo servidor MQTT público broker.emqx.io (js/ponte.js; mqtt 5.3.5, licença MIT). Passam por ele apelido, código da cartela, pedras e batidas; nada é guardado pelo app. Causa provável, não confirmada. Testado só com servidor local; aguardando teste nos celulares.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
