@@ -33,6 +33,7 @@ function pintar(){
 function abrirGlobo(){
   const p=rodada().pedras;
   globo.mostrar(p[p.length-1]??null);
+  $('gaveta').open=false;
   pintar();tela('sorteio');conectarAnfitriao();
 }
 function travar(sim){

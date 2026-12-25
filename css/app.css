@@ -61,5 +61,9 @@ video{width:100%;border-radius:12px;background:#000}
   #folhas footer{font-size:11pt}
   #folhas footer div{width:24mm}
 }
+summary{margin:10px 0;padding:12px;border:2px solid var(--acao);border-radius:99px;font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:' ▾'}
+details[open] summary::after{content:' ▴'}
 dialog{border:0;border-radius:16px;background:var(--sup);color:var(--texto);max-width:min(340px,90vw);text-align:center}
 dialog::backdrop{background:#0008}
