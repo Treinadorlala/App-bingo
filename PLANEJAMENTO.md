@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Onda 2 programada, testada em navegador de computador e publicada; aguardando o teste da pessoa em dois celulares (leitura do QR pela câmera ainda não testada em aparelho). Corrigido: convite não abria por mistura de arquivos antigos em cache; "Minha cartela" agora sempre aparece para o organizador. Próxima: onda 3 (modo conectado).
+Onda 2 aprovada pelo dono no celular. Onda 3 (modo conectado) publicada e testada com servidor de conexão local; aguardando o teste da pessoa com o serviço público do PeerJS e celulares reais. Próxima: onda 4 (cartela física por foto).
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
@@ -93,6 +93,9 @@ HTML, CSS e JavaScript puros, sem instalação. index.html (telas), css/app.css,
 
 ## Código (onda 2)
 js/cartela.js (cartela gerada de um código de 6 caracteres, conferência), js/cartelas-tela.js (convite, cartela, conferência), js/vendor (qrcode-generator 1.4.4, licença MIT; jsQR 1.4.0, licença Apache 2.0). A cartela é sorteada no celular do jogador; repetição é improvável, não impossível. Sem service worker ainda: recarregar sem internet não abre.
+
+## Código (onda 3)
+js/conexao.js (modo conectado, PeerJS 1.5.5 em js/vendor, licença MIT). O organizador confere as batidas e envia o estado; jogadores e organizador trocam um sinal a cada 3 s e desistem de quem fica mudo. Sem conexão, a cartela volta a ser marcada na mão.
 
 ## Terreno pesquisado
 Jogo de azar com exploração comercial é proibido no Brasil. O PL 2.234/2022, que libera bingos, não tem aprovação final confirmada (conferir no Senado). Bingo beneficente pode exigir autorização. Confirmar antes de vender o app para eventos com cartela paga.

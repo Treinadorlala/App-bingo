@@ -28,11 +28,12 @@ function pintar(){
     i.classList.toggle('saiu',p.includes(+i.textContent));
     i.classList.toggle('ultima',+i.textContent===u);
   }
+  atualizarConexao();
 }
 function abrirGlobo(){
   const p=rodada().pedras;
   globo.mostrar(p[p.length-1]??null);
-  pintar();tela('sorteio');
+  pintar();tela('sorteio');conectarAnfitriao();
 }
 function travar(sim){
   girando=sim;
@@ -72,6 +73,7 @@ $('girar').onclick=()=>{
   const n=sortear(rodada());
   if(n===null)return;
   salvar(); // grava antes da animação: recarregar não perde a pedra
+  $('alerta').textContent='';
   travar(true);$('status').textContent='Girando...';
   globo.girar(n,()=>{travar(false);pintar()});
 };
@@ -83,7 +85,7 @@ $('desfazer').onclick=()=>{
 };
 $('nova').onclick=()=>confirmar('Encerrar esta rodada e preparar a próxima?',abrirPreparar);
 $('encerrar').onclick=()=>confirmar('Encerrar a festa? Tudo será apagado.',()=>{
-  festa=null;salvar();inicio();
+  encerrarConexao();festa=null;salvar();inicio();
 });
 $('voltar').onclick=()=>festa?abrirGlobo():inicio();
 
@@ -96,6 +98,7 @@ $('abrir-minha').onclick=()=>{
   });
 };
 $('volta-globo').onclick=abrirGlobo;
+$('bati-org').onclick=()=>declarar({nome:'Organizador',codigo:festa.minha});
 $('abrir-conferir').onclick=()=>abrirConferencia();
 $('fechar-conferir').onclick=abrirGlobo;
 $('voltar-cartela').onclick=()=>abrirCartelaJogador();

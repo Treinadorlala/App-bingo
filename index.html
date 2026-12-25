@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo</title>
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <main>
@@ -39,8 +39,12 @@
   <h2 id="titulo"></h2>
   <p id="premio"></p>
   <canvas id="globo" width="680" height="920" aria-label="Globo de bingo"></canvas>
+  <div id="vencedores" hidden></div>
   <button id="girar">Girar o globo</button>
   <p id="status" aria-live="polite"></p>
+  <p id="alerta" role="status"></p>
+  <p id="por-um" role="status"></p>
+  <p id="ligados"></p>
   <button id="abrir-conferir">Conferir batida</button>
   <button id="abrir-minha" class="leve">Minha cartela</button>
   <button id="abrir-convite" class="leve">Convidar (QR code)</button>
@@ -66,8 +70,11 @@
 </section>
 <section id="cartela" hidden>
   <h2 id="dono"></h2>
-  <p id="dica"></p>
+  <p id="info"></p>
+  <p id="dica" role="status"></p>
+  <p id="retorno" role="alert"></p>
   <div id="grade" class="cartela"></div>
+  <button id="bati-org">Bati!</button>
   <button id="mostrar">Bati! Mostrar para conferir</button>
   <button id="limpar" class="leve">Limpar marcas</button>
   <button id="sair" class="leve">Sair da festa</button>
@@ -106,13 +113,15 @@
     <button value="sim">Confirmar</button>
   </form>
 </dialog>
-<script src="js/jogo.js?v=3"></script>
-<script src="js/globo.js?v=3"></script>
-<script src="js/cartela.js?v=3"></script>
-<script src="js/vendor/qrcode.js?v=3"></script>
-<script src="js/vendor/jsQR.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
-<script src="js/cartelas-tela.js?v=3"></script>
+<script src="js/jogo.js?v=4"></script>
+<script src="js/globo.js?v=4"></script>
+<script src="js/cartela.js?v=4"></script>
+<script src="js/vendor/qrcode.js?v=4"></script>
+<script src="js/vendor/jsQR.js?v=4"></script>
+<script src="js/vendor/peerjs.js?v=4"></script>
+<script src="js/conexao.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+<script src="js/cartelas-tela.js?v=4"></script>
 <script>abrir()</script>
 </body>
 </html>

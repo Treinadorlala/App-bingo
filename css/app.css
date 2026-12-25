@@ -32,5 +32,7 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acao);vertical-al
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 video{width:100%;border-radius:12px;background:#000}
 .bateu{background:var(--destaque);color:#111;font-weight:800;font-size:20px;padding:12px;border-radius:12px}
+#por-um{font-weight:800;font-size:18px}
+#info:empty,#retorno:empty,#alerta:empty,#por-um:empty{display:none}
 dialog{border:0;border-radius:16px;background:var(--sup);color:var(--texto);max-width:min(340px,90vw);text-align:center}
 dialog::backdrop{background:#0008}

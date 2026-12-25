@@ -41,32 +41,38 @@ function abrirConvite(){
   $('codigo-festa').textContent=festa.codigo;
   $('sem-web').hidden=web;
   tela('convite');
+  conectarAnfitriao();
 }
 
 /* cartela do jogador */
-function abrirCartelaJogador(){
-  $('dono').textContent=jogador.nome;
-  $('dica').textContent='Toque no número quando ele for cantado.';
+// conectado: marca sozinha; sem conexão: a pessoa toca no número
+function desenharCartelaJogador(vivo){
   const marcas=new Set(jogador.marcas);
-  desenharCartela($('grade'),cartela(jogador.codigo),n=>marcas.has(n),(n,c)=>{
+  desenharCartela($('grade'),cartela(jogador.codigo),n=>marcas.has(n),vivo?null:(n,c)=>{
     marcas.has(n)?marcas.delete(n):marcas.add(n);
     jogador.marcas=[...marcas];guardar();
     c.classList.toggle('marcada',marcas.has(n));
     c.setAttribute('aria-pressed',marcas.has(n));
   });
+}
+function abrirCartelaJogador(){
+  $('dono').textContent=jogador.nome;
+  $('retorno').textContent='';
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=false;
-  $('volta-globo').hidden=true;
+  $('volta-globo').hidden=true;$('bati-org').hidden=true;
   tela('cartela');
+  pintarCartela();
+  conectarJogador();
 }
 /* cartela do organizador: marca sozinha, é o mesmo celular que sorteia */
 function abrirCartelaOrganizador(){
   const saiu=new Set(rodada().pedras),grade=cartela(festa.minha);
   const r=conferir(grade,rodada().pedras,rodada().forma);
-  $('dono').textContent='Minha cartela';
-  $('dica').textContent=r.ganhou?'Você bateu!':'Marca sozinha conforme o globo sorteia.';
+  $('dono').textContent='Minha cartela';$('info').textContent='';$('retorno').textContent='';
+  $('dica').textContent=r.ganhou?'Você completou!':r.faltam.length===1?'Falta 1!':'Marca sozinha conforme o globo sorteia.';
   desenharCartela($('grade'),grade,n=>saiu.has(n));
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
-  $('volta-globo').hidden=false;
+  $('volta-globo').hidden=false;$('bati-org').hidden=!r.ganhou;
   tela('cartela');
 }
 function entrarNaFesta(codigo){
@@ -80,6 +86,7 @@ $('form-entrar').onsubmit=e=>{
   e.preventDefault();
   const nome=new FormData(e.target).get('nome').trim();
   if(!nome)return;
+  sairDaConexao();
   jogador={festa:$('entrar').dataset.festa,nome,codigo:novoCodigo(),marcas:[]};
   guardar();e.target.reset();abrirCartelaJogador();
 };
@@ -89,12 +96,13 @@ $('form-codigo').onsubmit=e=>{
   else{$('erro-codigo').textContent='';e.target.reset()}
 };
 $('mostrar').onclick=()=>{
+  if(conectado()) return baterConectado();
   desenharQR($('qr-cartela'),'BINGO:'+jogador.codigo);
   $('codigo-cartela').textContent=jogador.codigo;
   $('prova').showModal();
 };
 $('limpar').onclick=()=>confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
-$('sair').onclick=()=>confirmar('Sair da festa? Esta cartela será apagada.',()=>{jogador=null;guardar();inicio()});
+$('sair').onclick=()=>confirmar('Sair da festa? Esta cartela será apagada.',()=>{sairDaConexao();jogador=null;guardar();inicio()});
 
 /* conferência pelo organizador */
 let camera=null,pedido=0;
