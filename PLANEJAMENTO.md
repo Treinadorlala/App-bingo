@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Onda 2 aprovada pelo dono no celular. Onda 3 (modo conectado) publicada e testada com servidor de conexão local; aguardando o teste da pessoa com o serviço público do PeerJS e celulares reais. Próxima: onda 4 (cartela física por foto).
+Onda 3 funcionando no teste do dono. Ajuste publicado: marcação na mão é o padrão; automática é opcional por rodada (na mão, não há aviso de "falta 1" nem de cartela completa). Próxima: onda 4 (cartela física por foto).
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

@@ -55,6 +55,7 @@ for(let c=0;c<5;c++){
 
 function abrirPreparar(){
   $('formulario').elements.joga.checked=!!festa?.minha;
+  $('formulario').elements.auto.checked=!!festa?.rodadas.at(-1).auto;
   tela('preparar');
 }
 $('criar').onclick=abrirPreparar;
@@ -64,7 +65,7 @@ $('formulario').onsubmit=e=>{
   const d=new FormData(e.target);
   const nova=!festa;
   festa??={rodadas:[],codigo:novoCodigo()};
-  festa.rodadas.push(novaRodada(d.get('premio'),d.get('forma')));
+  festa.rodadas.push({...novaRodada(d.get('premio'),d.get('forma')),auto:!!d.get('auto')});
   if(d.get('joga')) festa.minha??=novoCodigo(); else delete festa.minha;
   salvar();e.target.reset();nova?abrirConvite():abrirGlobo();
 };
@@ -98,7 +99,10 @@ $('abrir-minha').onclick=()=>{
   });
 };
 $('volta-globo').onclick=abrirGlobo;
-$('bati-org').onclick=()=>declarar({nome:'Organizador',codigo:festa.minha});
+$('bati-org').onclick=()=>{
+  const res=declarar({nome:'Organizador',codigo:festa.minha});
+  if(!res.ganhou) $('retorno').textContent='Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+};
 $('abrir-conferir').onclick=()=>abrirConferencia();
 $('fechar-conferir').onclick=abrirGlobo;
 $('voltar-cartela').onclick=()=>abrirCartelaJogador();

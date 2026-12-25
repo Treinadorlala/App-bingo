@@ -45,10 +45,10 @@ function abrirConvite(){
 }
 
 /* cartela do jogador */
-// conectado: marca sozinha; sem conexão: a pessoa toca no número
-function desenharCartelaJogador(vivo){
+// marcação automática: marca sozinha; senão, a pessoa toca no número
+function desenharCartelaJogador(auto){
   const marcas=new Set(jogador.marcas);
-  desenharCartela($('grade'),cartela(jogador.codigo),n=>marcas.has(n),vivo?null:(n,c)=>{
+  desenharCartela($('grade'),cartela(jogador.codigo),n=>marcas.has(n),auto?null:(n,c)=>{
     marcas.has(n)?marcas.delete(n):marcas.add(n);
     jogador.marcas=[...marcas];guardar();
     c.classList.toggle('marcada',marcas.has(n));
@@ -64,15 +64,28 @@ function abrirCartelaJogador(){
   pintarCartela();
   conectarJogador();
 }
-/* cartela do organizador: marca sozinha, é o mesmo celular que sorteia */
+/* cartela do organizador, no mesmo celular que sorteia */
 function abrirCartelaOrganizador(){
-  const saiu=new Set(rodada().pedras),grade=cartela(festa.minha);
-  const r=conferir(grade,rodada().pedras,rodada().forma);
+  const r=rodada(),grade=cartela(festa.minha);
+  const res=conferir(grade,r.pedras,r.forma);
   $('dono').textContent='Minha cartela';$('info').textContent='';$('retorno').textContent='';
-  $('dica').textContent=r.ganhou?'Você completou!':r.faltam.length===1?'Falta 1!':'Marca sozinha conforme o globo sorteia.';
-  desenharCartela($('grade'),grade,n=>saiu.has(n));
+  if(r.auto){
+    const saiu=new Set(r.pedras);
+    $('dica').textContent=res.ganhou?'Você completou!':res.faltam.length===1?'Falta 1!':'Marca sozinha conforme o globo sorteia.';
+    desenharCartela($('grade'),grade,n=>saiu.has(n));
+  } else {
+    $('dica').textContent='Marque os números e fique de olho para não passar batido!';
+    const marcas=new Set(r.minhas??[]);
+    desenharCartela($('grade'),grade,n=>marcas.has(n),(n,c)=>{
+      marcas.has(n)?marcas.delete(n):marcas.add(n);
+      r.minhas=[...marcas];salvar();
+      c.classList.toggle('marcada',marcas.has(n));
+      c.setAttribute('aria-pressed',marcas.has(n));
+    });
+  }
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
-  $('volta-globo').hidden=false;$('bati-org').hidden=!r.ganhou;
+  // na marcação na mão o botão aparece sempre, para não entregar a batida
+  $('volta-globo').hidden=false;$('bati-org').hidden=r.auto&&!res.ganhou;
   tela('cartela');
 }
 function entrarNaFesta(codigo){
