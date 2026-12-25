@@ -1,6 +1,9 @@
 // Regras do sorteio. Sem tela: testável no Node.
 'use strict';
-const FORMAS={qualquer:'Linha ou coluna',linha:'Linha (horizontal)',coluna:'Coluna (vertical)',cheia:'Cartela cheia'};
+const FORMAS={qualquer:'Linha ou coluna',linha:'Linha (horizontal)',coluna:'Coluna (vertical)',cheia:'Cartela cheia',quantidade:'Quantidade de pedras'};
+const nomeForma=(forma,meta)=>forma==='quantidade'?`${meta} pedras marcadas`:FORMAS[forma];
+// no jogo por quantidade, a próxima etapa soma 5, até a cartela inteira (24)
+const proximaMeta=meta=>Math.min(24,meta+5);
 const letra=n=>'BINGO'[Math.floor((n-1)/15)];
 
 function aleatorio(max){
@@ -29,4 +32,4 @@ function lerFesta(texto){
     return ok?f:null;
   }catch{return null}
 }
-if(typeof module!=='undefined') module.exports={FORMAS,letra,novaRodada,sortear,desfazer,lerFesta};
+if(typeof module!=='undefined') module.exports={nomeForma,proximaMeta,FORMAS,letra,novaRodada,sortear,desfazer,lerFesta};

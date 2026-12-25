@@ -67,7 +67,7 @@ function abrirCartelaJogador(){
 /* cartela do organizador, no mesmo celular que sorteia */
 function abrirCartelaOrganizador(){
   const r=rodada(),grade=cartela(festa.minha);
-  const res=conferir(grade,r.pedras,r.forma);
+  const res=conferir(grade,r.pedras,r.forma,r.meta);
   $('dono').textContent='Minha cartela';$('info').textContent='';$('retorno').textContent='';
   if(r.auto){
     const saiu=new Set(r.pedras);
@@ -131,17 +131,17 @@ function fecharCamera(){
   camera=null;$('video').hidden=true;
 }
 function mostrarResultado(codigo){
-  const grade=cartela(codigo),r=rodada(),res=conferir(grade,r.pedras,r.forma),saiu=new Set(r.pedras);
+  const grade=cartela(codigo),r=rodada(),res=conferir(grade,r.pedras,r.forma,r.meta),saiu=new Set(r.pedras);
   $('resultado').hidden=false;
   $('veredito').textContent=res.ganhou?'BATEU! Cartela '+(dePapel(codigo)?'de papel':codigo):
-    'Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+    'Ainda não bateu. '+textoFalta(res);
   $('veredito').className=res.ganhou?'bateu':'';
   if(res.ganhou) confete();
   desenharCartela($('grade-conferida'),grade,n=>saiu.has(n));
 }
 function abrirConferencia(){
   $('form-conferir').reset();$('resultado').hidden=true;$('erro-conferir').textContent='';
-  $('regra').textContent=`Vale: ${FORMAS[rodada().forma]}`;
+  $('regra').textContent=`Vale: ${nomeForma(rodada().forma,rodada().meta)}`;
   tela('conferir');
 }
 async function ler(){
@@ -194,7 +194,7 @@ function abrirPapeis(){
       botao('Bati!',()=>{
         const res=declarar(p);
         if(!res.ganhou) $('resposta-papel').textContent=res.espere?'Espere a pedra sair.':
-          `${p.nome} ainda não bateu. Falta: `+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+          `${p.nome} ainda não bateu. `+textoFalta(res);
       }),
       botao('Apagar',()=>confirmar(`Apagar a cartela de ${p.nome}?`,()=>{
         festa.papeis=festa.papeis.filter(x=>x!==p);salvar();abrirPapeis();

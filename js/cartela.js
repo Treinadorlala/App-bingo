@@ -46,11 +46,18 @@ function cartela(codigo){
   }
   return [0,1,2,3,4].map(r=>colunas.map(col=>col[r]));
 }
-function conferir(grade,pedras,forma){
+function conferir(grade,pedras,forma,meta=5){
   const saiu=new Set(pedras).add(0);
+  if(forma==='quantidade'){
+    // vale qualquer casa; o centro livre não conta
+    const fora=grade.flat().filter(n=>!saiu.has(n)),quantas=Math.max(0,meta-(24-fora.length));
+    return {ganhou:!quantas,faltam:fora.slice(0,quantas),livre:true};
+  }
   const linhas=grade,colunas=grade[0].map((_,c)=>grade.map(l=>l[c]));
   const grupos={linha:linhas,coluna:colunas,qualquer:[...linhas,...colunas],cheia:[grade.flat()]}[forma];
   const faltam=grupos.map(g=>g.filter(n=>!saiu.has(n))).sort((a,b)=>a.length-b.length)[0];
   return {ganhou:!faltam.length,faltam:faltam.sort((a,b)=>a-b)};
 }
-if(typeof module!=='undefined') module.exports={codigoDaGrade,novoCodigo,limparCodigo,cartela,conferir};
+const textoFalta=r=>r.livre?`Faltam ${r.faltam.length} pedra(s).`:
+  'Falta: '+r.faltam.map(n=>'BINGO'[Math.floor((n-1)/15)]+' '+n).join(', ');
+if(typeof module!=='undefined') module.exports={textoFalta,codigoDaGrade,novoCodigo,limparCodigo,cartela,conferir};

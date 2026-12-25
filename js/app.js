@@ -19,7 +19,7 @@ function tela(nome){
 }
 function pintar(){
   const r=rodada(),p=r.pedras,u=p[p.length-1];
-  $('titulo').textContent=`Rodada ${festa.rodadas.length}: ${FORMAS[r.forma]}`;
+  $('titulo').textContent=`Rodada ${festa.rodadas.length}: ${nomeForma(r.forma,r.meta)}`;
   $('premio').textContent=r.premio?`Prêmio: ${r.premio}`:'';
   $('status').textContent=u?`Saiu ${letra(u)} ${u}. Restam ${75-p.length}.`:'75 pedras no globo';
   $('girar').disabled=p.length===75;
@@ -65,7 +65,9 @@ $('formulario').onsubmit=e=>{
   const d=new FormData(e.target);
   const nova=!festa;
   festa??={rodadas:[],codigo:novoCodigo()};
-  festa.rodadas.push({...novaRodada(d.get('premio'),d.get('forma')),auto:!!d.get('auto')});
+  const nr={...novaRodada(d.get('premio'),d.get('forma')),auto:!!d.get('auto')};
+  if(nr.forma==='quantidade') nr.meta=Math.min(24,Math.max(1,Math.round(Number(d.get('meta')))||5));
+  festa.rodadas.push(nr);
   if(d.get('joga')) festa.minha??=novoCodigo(); else delete festa.minha;
   salvar();e.target.reset();nova?abrirConvite():abrirGlobo();
 };
@@ -101,7 +103,7 @@ $('abrir-minha').onclick=()=>{
 $('volta-globo').onclick=abrirGlobo;
 $('bati-org').onclick=()=>{
   const res=declarar({nome:'Organizador',codigo:festa.minha});
-  if(!res.ganhou) $('retorno').textContent='Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+  if(!res.ganhou) $('retorno').textContent='Ainda não bateu. '+textoFalta(res);
 };
 $('abrir-conferir').onclick=()=>abrirConferencia();
 $('fechar-conferir').onclick=abrirGlobo;

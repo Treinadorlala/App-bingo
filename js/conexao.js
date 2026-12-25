@@ -49,7 +49,7 @@ function receber(c,d){
 // Batida: conferida aqui, só com as pedras já sorteadas.
 function declarar({nome,codigo}){
   if(girando) return {ganhou:false,espere:true,faltam:[]};
-  const r=rodada(),res=conferir(cartela(codigo),r.pedras,r.forma);
+  const r=rodada(),res=conferir(cartela(codigo),r.pedras,r.forma,r.meta);
   if(!res.ganhou){
     $('alerta').textContent=`${nome} chamou bingo, mas ainda não bateu.`;
     return res;
@@ -66,7 +66,7 @@ function declarar({nome,codigo}){
 }
 function estado(codigo){
   const r=rodada(),pedras=pedrasVisiveis();
-  return {t:'estado',auto:!!r.auto,rodada:festa.rodadas.length,forma:r.forma,premio:r.premio,pedras,
+  return {t:'estado',auto:!!r.auto,rodada:festa.rodadas.length,forma:r.forma,meta:r.meta,premio:r.premio,pedras,
     vencedores:vencedores().map(v=>v.nome),campeao:r.campeao??null,
     voce:vencedores().some(v=>v.codigo===codigo)};
 }
@@ -86,7 +86,7 @@ function mostrarPorUm(){
   const r=rodada(),todos=[...ligados.values()];
   if(festa.minha) todos.push({nome:'Você',codigo:festa.minha});
   todos.push(...(festa.papeis??[]));
-  const porUm=todos.filter(j=>conferir(cartela(j.codigo),pedrasVisiveis(),r.forma).faltam.length===1);
+  const porUm=todos.filter(j=>conferir(cartela(j.codigo),pedrasVisiveis(),r.forma,r.meta).faltam.length===1);
   $('por-um').textContent=r.auto&&porUm.length&&!vencedores().length?'Falta 1 para: '+porUm.map(j=>j.nome).join(', '):'';
 }
 function botao(texto,acao,classe=''){
@@ -104,6 +104,15 @@ function mostrarVencedores(){
   alvo.append(titulo);
   if(r.desempate){const p=document.createElement('p');p.textContent=r.desempate;alvo.append(p)}
   const decidir=()=>{salvar();pintar()};
+  if(r.etapas){const p=document.createElement('p');p.textContent='Etapas anteriores: '+r.etapas.join('; ');alvo.append(p)}
+  // por quantidade: as pedras continuam e a meta sobe
+  if(r.forma==='quantidade'&&r.meta<24&&(r.campeao||v.length===1)){
+    const meta=proximaMeta(r.meta);
+    alvo.append(botao(`Próxima etapa: ${meta} pedras`,()=>{
+      (r.etapas??=[]).push(`${r.meta} pedras, ${r.campeao??v[0].nome}`);r.meta=meta;
+      delete r.vencedores;delete r.campeao;delete r.desempate;decidir();
+    }));
+  }
   if(v.length>1&&!r.campeao){
     alvo.append(botao('Desempatar na pedra maior',()=>{
       const sorte={pedras:[]},tiradas=v.map(x=>({nome:x.nome,n:sortear(sorte)}));
@@ -162,6 +171,7 @@ function ouvir(d){
   if(!jogador||typeof d!=='object'||!d) return;
   ouvidoEm=Date.now();
   if(d.t==='estado'){
+    if(jogo&&jogo.meta!==d.meta) $('retorno').textContent='';
     // confete só na hora em que o bingo acontece, não ao reabrir
     if(jogo&&!jogo.vencedores.length&&d.vencedores.length) confete();
     jogo=d;
@@ -174,7 +184,7 @@ function ouvir(d){
   }
   if(d.t==='resposta'){
     $('retorno').textContent=d.ganhou?'Você bateu!':d.espere?'Espere a pedra sair e toque de novo.':
-      'Ainda não bateu. Falta: '+d.faltam.map(n=>letra(n)+' '+n).join(', ');
+      'Ainda não bateu. '+textoFalta(d);
   }
   if(d.t==='fim') $('retorno').textContent='O organizador encerrou a festa.';
 }
@@ -190,8 +200,8 @@ function pintarCartela(){
     return;
   }
   const u=jogo.pedras[jogo.pedras.length-1];
-  $('info').textContent=`Rodada ${jogo.rodada}: ${FORMAS[jogo.forma]}. `+(u?`Última pedra: ${letra(u)} ${u}`:'Aguardando a primeira pedra.');
-  const res=conferir(cartela(jogador.codigo),jogo.pedras,jogo.forma);
+  $('info').textContent=`Rodada ${jogo.rodada}: ${nomeForma(jogo.forma,jogo.meta)}. `+(u?`Última pedra: ${letra(u)} ${u}`:'Aguardando a primeira pedra.');
+  const res=conferir(cartela(jogador.codigo),jogo.pedras,jogo.forma,jogo.meta);
   $('dica').textContent=jogo.campeao?`Vencedor: ${jogo.campeao}`:
     jogo.vencedores.length?(jogo.voce?'Você bateu!':'Bingo de '+jogo.vencedores.join(', ')):
     !auto?'Marque os números e fique de olho para não passar batido!':

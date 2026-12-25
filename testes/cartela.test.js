@@ -46,3 +46,9 @@ test('todos os números de cada coluna aparecem com a mesma frequência',()=>{
     assert.ok(Math.abs(f[n]/N-esperado)<.015,`${n}: ${f[n]/N}`);
   }
 });
+test('por quantidade: vale qualquer casa, sem contar o centro',()=>{
+  const {textoFalta}=require('../js/cartela.js'),g=cartela('ABC234'),n=g.flat().filter(x=>x);
+  assert.ok(!conferir(g,n.slice(0,4),'quantidade',5).ganhou);
+  assert.ok(conferir(g,n.slice(3,8),'quantidade',5).ganhou);
+  assert.strictEqual(textoFalta(conferir(g,n.slice(0,7),'quantidade',10)),'Faltam 3 pedra(s).');
+});
