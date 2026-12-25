@@ -85,6 +85,7 @@ function mostrarLigados(){
 function mostrarPorUm(){
   const r=rodada(),todos=[...ligados.values()];
   if(festa.minha) todos.push({nome:'Você',codigo:festa.minha});
+  todos.push(...(festa.papeis??[]));
   const porUm=todos.filter(j=>conferir(cartela(j.codigo),pedrasVisiveis(),r.forma).faltam.length===1);
   $('por-um').textContent=r.auto&&porUm.length&&!vencedores().length?'Falta 1 para: '+porUm.map(j=>j.nome).join(', '):'';
 }

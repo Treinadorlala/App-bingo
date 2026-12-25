@@ -181,3 +181,34 @@ $('form-conferir').onsubmit=e=>{
   $('erro-conferir').textContent=codigo?'':'O código tem 6 letras ou números.';
   if(codigo) mostrarResultado(codigo); else $('resultado').hidden=true;
 };
+
+/* cartelas de papel dos convidados, guardadas no celular do organizador */
+function abrirPapeis(){
+  $('resposta-papel').textContent='';
+  const lista=$('lista-papeis');lista.replaceChildren();
+  for(const p of festa.papeis??[]){
+    const item=document.createElement('li'),nome=document.createElement('strong');
+    nome.textContent=p.nome;
+    item.append(nome,
+      botao('Bati!',()=>{
+        const res=declarar(p);
+        if(!res.ganhou) $('resposta-papel').textContent=res.espere?'Espere a pedra sair.':
+          `${p.nome} ainda não bateu. Falta: `+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+      }),
+      botao('Apagar',()=>confirmar(`Apagar a cartela de ${p.nome}?`,()=>{
+        festa.papeis=festa.papeis.filter(x=>x!==p);salvar();abrirPapeis();
+      }),'leve'));
+    lista.append(item);
+  }
+  tela('papeis');
+}
+$('form-papel').onsubmit=e=>{
+  e.preventDefault();
+  const nome=new FormData(e.target).get('nome').trim();
+  if(!nome) return;
+  abrirPapel(codigo=>{
+    (festa.papeis??=[]).push({nome,codigo});salvar();e.target.reset();abrirPapeis();
+  },abrirPapeis);
+};
+$('abrir-papeis').onclick=abrirPapeis;
+$('fechar-papeis').onclick=()=>abrirGlobo();

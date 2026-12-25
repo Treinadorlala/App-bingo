@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo</title>
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 <main>
@@ -48,6 +48,7 @@
   <p id="ligados"></p>
   <button id="abrir-conferir">Conferir batida</button>
   <button id="abrir-minha" class="leve">Minha cartela</button>
+  <button id="abrir-papeis" class="leve">Cartelas de papel</button>
   <button id="abrir-convite" class="leve">Convidar (QR code)</button>
   <div id="painel" aria-label="Pedras que já saíram"></div>
   <button id="desfazer" class="leve">Desfazer última pedra</button>
@@ -100,6 +101,16 @@
   </div>
   <button id="fechar-conferir" class="leve">Voltar ao globo</button>
 </section>
+<section id="papeis" hidden>
+  <h2>Cartelas de papel</h2>
+  <form id="form-papel">
+    <label>De quem é a cartela?<input name="nome" maxlength="20" autocomplete="off" required></label>
+    <button>Cadastrar cartela</button>
+  </form>
+  <p id="resposta-papel" role="alert"></p>
+  <ul id="lista-papeis"></ul>
+  <button id="fechar-papeis" class="leve">Voltar ao globo</button>
+</section>
 <section id="papel" hidden>
   <h2>Cartela de papel</h2>
   <p>Fotografe de frente, com boa luz, pegando só os números.</p>
@@ -127,16 +138,16 @@
     <button value="sim">Confirmar</button>
   </form>
 </dialog>
-<script src="js/jogo.js?v=6"></script>
-<script src="js/globo.js?v=6"></script>
-<script src="js/cartela.js?v=6"></script>
-<script src="js/vendor/qrcode.js?v=6"></script>
-<script src="js/vendor/jsQR.js?v=6"></script>
-<script src="js/vendor/peerjs.js?v=6"></script>
-<script src="js/conexao.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
-<script src="js/foto.js?v=6"></script>
-<script src="js/cartelas-tela.js?v=6"></script>
+<script src="js/jogo.js?v=7"></script>
+<script src="js/globo.js?v=7"></script>
+<script src="js/cartela.js?v=7"></script>
+<script src="js/vendor/qrcode.js?v=7"></script>
+<script src="js/vendor/jsQR.js?v=7"></script>
+<script src="js/vendor/peerjs.js?v=7"></script>
+<script src="js/conexao.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
+<script src="js/foto.js?v=7"></script>
+<script src="js/cartelas-tela.js?v=7"></script>
 <script>abrir()</script>
 </body>
 </html>

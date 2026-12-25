@@ -39,5 +39,8 @@ video{width:100%;border-radius:12px;background:#000}
 .cartela span{display:grid;place-items:center}
 .cartela input.ruim{border:3px solid #d33}
 .cartela input.estranho{border:3px solid #e0a100}
+#lista-papeis{list-style:none;padding:0}
+#lista-papeis li{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;text-align:left}
+#lista-papeis button{width:auto;padding:10px 18px;font-size:16px}
 dialog{border:0;border-radius:16px;background:var(--sup);color:var(--texto);max-width:min(340px,90vw);text-align:center}
 dialog::backdrop{background:#0008}

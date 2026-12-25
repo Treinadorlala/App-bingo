@@ -1,7 +1,7 @@
 // Cartela de papel: foto lida no próprio celular (Tesseract.js) e conferida por quem fotografou.
 // A foto não é guardada nem enviada.
 'use strict';
-let aoSalvarPapel=null,aoVoltarPapel=null,leitor=null,leitura=0;
+let aoProgredir=null,aoSalvarPapel=null,aoVoltarPapel=null,leitor=null,leitura=0;
 
 // Distribui os números lidos: a coluna vem da faixa (B 1-15 ... O 61-75), a linha vem da altura.
 function arrumarLidos(lidos){
@@ -29,7 +29,8 @@ function carregarScript(src){
 async function preparar(){
   if(!window.Tesseract) await carregarScript('js/vendor/ocr/tesseract.min.js');
   const base=new URL('js/vendor/ocr/',location.href).href;
-  leitor??=Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base.slice(0,-1),langPath:base.slice(0,-1)})
+  leitor??=Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base.slice(0,-1),langPath:base.slice(0,-1),
+    logger:m=>{if(m.status==='recognizing text'&&aoProgredir) aoProgredir(Math.round(m.progress*100))}})
     .then(async w=>{await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});return w})
     .catch(e=>{leitor=null;throw e});
   return leitor;
@@ -58,14 +59,15 @@ function limpar(g,w,h){
       esq=Math.min(esq,x);dir=Math.max(dir,x);topo=Math.min(topo,y);base=Math.max(base,y);
       for(const v of [x>0?q-1:-1,x<w-1?q+1:-1,q-w,q+w]) if(escuro[v]===1){escuro[v]=2;pilha.push(v)}
     }
-    if(dir-esq<limite&&base-topo<limite&&mancha.length>8)
+    // só fica o que tem tamanho de número: menos sujeira, leitura mais rápida
+    if(dir-esq<limite&&base-topo<limite&&base-topo>Math.max(w,h)*.015)
       for(const q of mancha) d[q*4]=d[q*4+1]=d[q*4+2]=0;
   }
   g.putImageData(img,0,0);
 }
 async function reduzir(arquivo){
   const foto=await createImageBitmap(arquivo);
-  const k=Math.min(1,1400/Math.max(foto.width,foto.height));
+  const k=Math.min(1,1000/Math.max(foto.width,foto.height));
   const cv=document.createElement('canvas');
   cv.width=Math.round(foto.width*k);cv.height=Math.round(foto.height*k);
   const g=cv.getContext('2d',{willReadFrequently:true});g.filter='grayscale(1)';
@@ -101,17 +103,20 @@ function abrirPapel(salvarCom,voltarCom){
   for(const i of campos()) i.value='';
   $('foto').value='';$('status-foto').textContent='';
   validar();tela('papel');
+  preparar().catch(()=>{}); // vai baixando enquanto a pessoa enquadra a foto
 }
 async function lerFoto(arquivo){
   const minha=++leitura;
-  $('status-foto').textContent='Lendo a foto... a primeira vez demora mais.';
+  $('status-foto').textContent='Lendo a foto... se preferir, já vá digitando.';
+  aoProgredir=p=>{if(minha===leitura) $('status-foto').textContent=`Lendo a foto: ${p}%. Se preferir, já vá digitando.`};
   try{
     const [w,cv]=await Promise.all([preparar(),reduzir(arquivo)]);
     const {data}=await w.recognize(cv);
     if(minha!==leitura) return;
     const grade=arrumarLidos(data.words.map(p=>({n:Number(p.text),y:(p.bbox.y0+p.bbox.y1)/2}))).flat();
     grade.splice(12,1);
-    campos().forEach((i,k)=>i.value=grade[k]);
+    // não apaga o que a pessoa digitou enquanto a foto era lida
+    campos().forEach((i,k)=>{if(!i.value) i.value=grade[k]});
     const lidos=grade.filter(n=>n!=='').length;
     $('status-foto').textContent=`Li ${lidos} de 24 números. Confira um por um.`;
     validar();

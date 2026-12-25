@@ -37,7 +37,7 @@ function abrirGlobo(){
 }
 function travar(sim){
   girando=sim;
-  for(const id of ['girar','desfazer','nova','encerrar','abrir-conferir','abrir-minha','abrir-convite']) $(id).disabled=sim;
+  for(const id of ['girar','desfazer','nova','encerrar','abrir-conferir','abrir-minha','abrir-convite','abrir-papeis']) $(id).disabled=sim;
 }
 function confirmar(pergunta,sim){
   $('pergunta').textContent=pergunta;
