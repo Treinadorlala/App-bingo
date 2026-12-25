@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Teste do dono na onda 4: funciona, mas a foto demorava e faltava cadastrar cartela de outras pessoas. Corrigido: leitor preparado antes da foto, imagem menor, progresso na tela e digitação liberada; tela "Cartelas de papel" no organizador, com nome, "Bati!" e apagar. Aguardando novo teste. Próxima: onda 5.
+A leitura falhou na foto real do dono (molduras em volta de cada número). Refeita: acha cada número e lê um por um; na mesma foto acertou 24 de 24. Aguardando novo teste. Próxima: onda 5.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

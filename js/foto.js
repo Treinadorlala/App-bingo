@@ -1,22 +1,30 @@
 // Cartela de papel: foto lida no próprio celular (Tesseract.js) e conferida por quem fotografou.
 // A foto não é guardada nem enviada.
 'use strict';
-let aoProgredir=null,aoSalvarPapel=null,aoVoltarPapel=null,leitor=null,leitura=0;
+let aoSalvarPapel=null,aoVoltarPapel=null,leitor=null,leitura=0;
 
-// Distribui os números lidos: a coluna vem da faixa (B 1-15 ... O 61-75), a linha vem da altura.
-function arrumarLidos(lidos){
+// Monta a grade pela posição na foto. As linhas boas são as que têm números de colunas
+// diferentes (o título "BINGO", a data e o rodapé ficam de fora).
+function arrumarLidos(lidos,altura){
   const grade=Array.from({length:5},()=>Array(5).fill(''));
-  const vistos=new Set();
-  const bons=lidos.filter(l=>l.n>=1&&l.n<=75&&!vistos.has(l.n)&&vistos.add(l.n));
-  if(!bons.length) return grade;
-  const ys=bons.map(l=>l.y),min=Math.min(...ys),vao=(Math.max(...ys)-min)/4||1;
-  for(let c=0;c<5;c++){
-    for(const l of bons.filter(l=>Math.floor((l.n-1)/15)===c).sort((a,b)=>a.y-b.y)){
-      const alvo=Math.round((l.y-min)/vao);
-      const livres=[0,1,2,3,4].filter(r=>!grade[r][c]&&!(r===2&&c===2)).sort((a,b)=>Math.abs(a-alvo)-Math.abs(b-alvo));
-      if(livres.length) grade[livres[0]][c]=l.n;
-    }
+  const linhas=[];
+  for(const l of lidos.filter(l=>l.n>=1&&l.n<=75).sort((a,b)=>a.y-b.y)){
+    const ultima=linhas.at(-1);
+    if(ultima&&l.y-ultima.at(-1).y<altura*.7) ultima.push(l); else linhas.push([l]);
   }
+  const nota=r=>new Set(r.map(l=>Math.floor((l.n-1)/15))).size;
+  const boas=linhas.filter(r=>nota(r)>=3).sort((a,b)=>nota(b)-nota(a)).slice(0,5).sort((a,b)=>a[0].y-b[0].y);
+  const todos=boas.flat();
+  if(!todos.length) return grade;
+  const xs=todos.map(l=>l.x),ys=boas.map(r=>r[0].y);
+  const x0=Math.min(...xs),dx=(Math.max(...xs)-x0)/4||1,y0=ys[0],dy=(ys.at(-1)-y0)/4||1;
+  boas.forEach((r,i)=>{
+    const linha=boas.length===5?i:Math.round((ys[i]-y0)/dy);
+    for(const l of r){
+      const c=Math.round((l.x-x0)/dx);
+      if(!(linha===2&&c===2)) grade[linha][c]||=l.n;
+    }
+  });
   return grade;
 }
 function carregarScript(src){
@@ -29,16 +37,15 @@ function carregarScript(src){
 async function preparar(){
   if(!window.Tesseract) await carregarScript('js/vendor/ocr/tesseract.min.js');
   const base=new URL('js/vendor/ocr/',location.href).href;
-  leitor??=Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base.slice(0,-1),langPath:base.slice(0,-1),
-    logger:m=>{if(m.status==='recognizing text'&&aoProgredir) aoProgredir(Math.round(m.progress*100))}})
-    .then(async w=>{await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});return w})
+  leitor??=Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base.slice(0,-1),langPath:base.slice(0,-1)})
+    .then(async w=>{await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});return w})
     .catch(e=>{leitor=null;throw e});
   return leitor;
 }
-// Deixa a foto em preto e branco e apaga as linhas da grade, que atrapalham a leitura:
-// um ponto é escuro se for mais escuro que a vizinhança (aguenta sombra); manchas grandes saem.
-function limpar(g,w,h){
-  const img=g.getImageData(0,0,w,h),d=img.data,soma=new Float64Array((w+1)*(h+1));
+// Acha as manchas escuras da foto: um ponto é escuro se for mais escuro que a vizinhança
+// (aguenta sombra).
+function manchas(g,w,h){
+  const d=g.getImageData(0,0,w,h).data,soma=new Float64Array((w+1)*(h+1));
   for(let y=0;y<h;y++){let linha=0;for(let x=0;x<w;x++){
     linha+=d[(y*w+x)*4];soma[(y+1)*(w+1)+x+1]=soma[y*(w+1)+x+1]+linha;
   }}
@@ -46,35 +53,67 @@ function limpar(g,w,h){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const x0=Math.max(0,x-r),x1=Math.min(w,x+r+1),y0=Math.max(0,y-r),y1=Math.min(h,y+r+1);
     const media=(soma[y1*(w+1)+x1]-soma[y0*(w+1)+x1]-soma[y1*(w+1)+x0]+soma[y0*(w+1)+x0])/((x1-x0)*(y1-y0));
-    escuro[y*w+x]=d[(y*w+x)*4]<media*.82?1:0;
+    escuro[y*w+x]=d[(y*w+x)*4]<media*.8?1:0;
   }
-  const limite=Math.max(w,h)*.09,pilha=[],mancha=[];
-  d.fill(255);
+  const lado=Math.max(w,h),achadas=[],pilha=[];
   for(let p=0;p<w*h;p++){
     if(escuro[p]!==1) continue;
-    let esq=w,dir=0,topo=h,base=0;
-    pilha.push(p);escuro[p]=2;mancha.length=0;
+    const m={x0:w,x1:0,y0:h,y1:0,pontos:[]};
+    pilha.push(p);escuro[p]=2;
     while(pilha.length){
-      const q=pilha.pop(),x=q%w,y=q/w|0;mancha.push(q);
-      esq=Math.min(esq,x);dir=Math.max(dir,x);topo=Math.min(topo,y);base=Math.max(base,y);
+      const q=pilha.pop(),x=q%w,y=q/w|0;m.pontos.push(q);
+      m.x0=Math.min(m.x0,x);m.x1=Math.max(m.x1,x);m.y0=Math.min(m.y0,y);m.y1=Math.max(m.y1,y);
       for(const v of [x>0?q-1:-1,x<w-1?q+1:-1,q-w,q+w]) if(escuro[v]===1){escuro[v]=2;pilha.push(v)}
     }
-    // só fica o que tem tamanho de número: menos sujeira, leitura mais rápida
-    if(dir-esq<limite&&base-topo<limite&&base-topo>Math.max(w,h)*.015)
-      for(const q of mancha) d[q*4]=d[q*4+1]=d[q*4+2]=0;
+    m.w=m.x1-m.x0+1;m.h=m.y1-m.y0+1;
+    if(m.h>lado*.012&&m.h<lado*.2&&m.w<lado*.2) achadas.push(m);
+  }
+  return achadas;
+}
+// Das manchas, fica com os algarismos e junta os vizinhos em números.
+function acharNumeros(todas){
+  // moldura da casa é a mancha que tem outra grande dentro
+  const semMoldura=todas.filter(m=>!todas.some(o=>o!==m&&o.x0>m.x0&&o.x1<m.x1&&o.y0>m.y0&&o.y1<m.y1&&o.h>m.h*.35));
+  const digitos=semMoldura.filter(m=>m.w<m.h*1.2&&m.pontos.length>m.w*m.h*.15);
+  // altura dos números da cartela: a que mais se repete
+  let altura=0,melhor=0;
+  for(const m of digitos){
+    const peso=digitos.filter(o=>Math.abs(o.h-m.h)<m.h*.15).length*m.h;
+    if(peso>melhor){melhor=peso;altura=m.h}
+  }
+  const numeros=[];
+  for(const m of digitos.filter(m=>Math.abs(m.h-altura)<altura*.25).sort((a,b)=>a.x0-b.x0)){
+    const n=numeros.find(n=>Math.abs((n.y0+n.y1)-(m.y0+m.y1))<altura*.8&&m.x0-n.x1<altura*.4&&m.x0>n.x0);
+    if(n){n.partes.push(m);n.x1=Math.max(n.x1,m.x1);n.y0=Math.min(n.y0,m.y0);n.y1=Math.max(n.y1,m.y1)}
+    else numeros.push({partes:[m],x0:m.x0,x1:m.x1,y0:m.y0,y1:m.y1});
+  }
+  return {altura,numeros:numeros.filter(n=>n.partes.length<=2).slice(0,60)};
+}
+// Desenha só o número, preto no branco, para o leitor.
+function recorte(n,w){
+  const larg=n.x1-n.x0+1,alt=n.y1-n.y0+1,k=48/alt,m=20;
+  const pequeno=document.createElement('canvas');pequeno.width=larg;pequeno.height=alt;
+  const g=pequeno.getContext('2d'),img=g.createImageData(larg,alt);
+  img.data.fill(255);
+  for(const parte of n.partes) for(const q of parte.pontos){
+    const i=((q/w|0)-n.y0)*larg+(q%w-n.x0);
+    img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=0;
   }
   g.putImageData(img,0,0);
+  const cv=document.createElement('canvas');cv.width=Math.round(larg*k)+m*2;cv.height=48+m*2;
+  const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.drawImage(pequeno,m,m,larg*k,48);
+  return cv;
 }
 async function reduzir(arquivo){
   const foto=await createImageBitmap(arquivo);
-  const k=Math.min(1,1000/Math.max(foto.width,foto.height));
+  const k=Math.min(1,1600/Math.max(foto.width,foto.height));
   const cv=document.createElement('canvas');
   cv.width=Math.round(foto.width*k);cv.height=Math.round(foto.height*k);
   const g=cv.getContext('2d',{willReadFrequently:true});g.filter='grayscale(1)';
   g.drawImage(foto,0,0,cv.width,cv.height);
   foto.close();
-  limpar(g,cv.width,cv.height);
-  return cv;
+  return {g,w:cv.width,h:cv.height};
 }
 const campos=()=>[...$('grade-papel').querySelectorAll('input')];
 function gradeDigitada(){
@@ -108,12 +147,16 @@ function abrirPapel(salvarCom,voltarCom){
 async function lerFoto(arquivo){
   const minha=++leitura;
   $('status-foto').textContent='Lendo a foto... se preferir, já vá digitando.';
-  aoProgredir=p=>{if(minha===leitura) $('status-foto').textContent=`Lendo a foto: ${p}%. Se preferir, já vá digitando.`};
   try{
     const [w,cv]=await Promise.all([preparar(),reduzir(arquivo)]);
-    const {data}=await w.recognize(cv);
-    if(minha!==leitura) return;
-    const grade=arrumarLidos(data.words.map(p=>({n:Number(p.text),y:(p.bbox.y0+p.bbox.y1)/2}))).flat();
+    const {altura,numeros}=acharNumeros(manchas(cv.g,cv.w,cv.h)),achados=[];
+    for(const [i,n] of numeros.entries()){
+      const {data}=await w.recognize(recorte(n,cv.w));
+      if(minha!==leitura) return;
+      achados.push({n:Number(data.text.trim()),x:(n.x0+n.x1)/2,y:(n.y0+n.y1)/2});
+      $('status-foto').textContent=`Lendo a foto: ${Math.round((i+1)/numeros.length*100)}%. Se preferir, já vá digitando.`;
+    }
+    const grade=arrumarLidos(achados,altura).flat();
     grade.splice(12,1);
     // não apaga o que a pessoa digitou enquanto a foto era lida
     campos().forEach((i,k)=>{if(!i.value) i.value=grade[k]});
