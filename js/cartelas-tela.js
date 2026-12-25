@@ -1,0 +1,149 @@
+// Telas de convite, cartela e conferência (modo sem conexão).
+'use strict';
+const CHAVE_JOGADOR='bingo-jogador';
+const guardado=()=>{try{
+  const j=JSON.parse(localStorage.getItem(CHAVE_JOGADOR));
+  return j&&limparCodigo(j.codigo)&&Array.isArray(j.marcas)?j:null;
+}catch{return null}};
+let jogador=guardado();
+
+function guardar(){
+  try{jogador?localStorage.setItem(CHAVE_JOGADOR,JSON.stringify(jogador)):localStorage.removeItem(CHAVE_JOGADOR)}
+  catch{$('aviso').textContent='Este navegador não deixa guardar: não feche a página.'}
+}
+function desenharQR(alvo,texto){
+  const q=qrcode(0,'M');q.addData(texto);q.make();
+  alvo.innerHTML=q.createSvgTag({cellSize:4,margin:16,scalable:true});
+}
+// marcada(n) diz se o número está marcado; tocar é opcional (marcação na mão)
+function desenharCartela(alvo,grade,marcada,tocar){
+  alvo.replaceChildren();
+  for(const l of 'BINGO'){const b=document.createElement('b');b.textContent=l;alvo.append(b)}
+  for(const n of grade.flat()){
+    const c=document.createElement('button');
+    c.type='button';c.textContent=n||'★';
+    const sim=!n||marcada(n);
+    c.classList.toggle('marcada',sim);
+    c.setAttribute('aria-pressed',sim);
+    if(!n) c.setAttribute('aria-label','Espaço livre');
+    c.disabled=!n||!tocar;
+    if(tocar) c.onclick=()=>tocar(n,c);
+    alvo.append(c);
+  }
+}
+
+/* convite */
+function abrirConvite(){
+  const url=location.href.split(/[?#]/)[0]+'?f='+festa.codigo;
+  const web=location.protocol.startsWith('http');
+  desenharQR($('qr-festa'),url);
+  $('qr-festa').hidden=!web;
+  $('codigo-festa').textContent=festa.codigo;
+  $('sem-web').hidden=web;
+  tela('convite');
+}
+
+/* cartela do jogador */
+function abrirCartelaJogador(){
+  $('dono').textContent=jogador.nome;
+  $('dica').textContent='Toque no número quando ele for cantado.';
+  const marcas=new Set(jogador.marcas);
+  desenharCartela($('grade'),cartela(jogador.codigo),n=>marcas.has(n),(n,c)=>{
+    marcas.has(n)?marcas.delete(n):marcas.add(n);
+    jogador.marcas=[...marcas];guardar();
+    c.classList.toggle('marcada',marcas.has(n));
+    c.setAttribute('aria-pressed',marcas.has(n));
+  });
+  for(const id of ['mostrar','limpar','sair']) $(id).hidden=false;
+  $('volta-globo').hidden=true;
+  tela('cartela');
+}
+/* cartela do organizador: marca sozinha, é o mesmo celular que sorteia */
+function abrirCartelaOrganizador(){
+  const saiu=new Set(rodada().pedras),grade=cartela(festa.minha);
+  const r=conferir(grade,rodada().pedras,rodada().forma);
+  $('dono').textContent='Minha cartela';
+  $('dica').textContent=r.ganhou?'Você bateu!':'Marca sozinha conforme o globo sorteia.';
+  desenharCartela($('grade'),grade,n=>saiu.has(n));
+  for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
+  $('volta-globo').hidden=false;
+  tela('cartela');
+}
+function entrarNaFesta(codigo){
+  codigo=limparCodigo(codigo);
+  if(!codigo) return false;
+  if(jogador?.festa===codigo) abrirCartelaJogador();
+  else{$('entrar').dataset.festa=codigo;tela('entrar')}
+  return true;
+}
+$('form-entrar').onsubmit=e=>{
+  e.preventDefault();
+  const nome=new FormData(e.target).get('nome').trim();
+  if(!nome)return;
+  jogador={festa:$('entrar').dataset.festa,nome,codigo:novoCodigo(),marcas:[]};
+  guardar();e.target.reset();abrirCartelaJogador();
+};
+$('form-codigo').onsubmit=e=>{
+  e.preventDefault();
+  if(!entrarNaFesta(new FormData(e.target).get('codigo'))) $('erro-codigo').textContent='O código tem 6 letras ou números.';
+  else{$('erro-codigo').textContent='';e.target.reset()}
+};
+$('mostrar').onclick=()=>{
+  desenharQR($('qr-cartela'),'BINGO:'+jogador.codigo);
+  $('codigo-cartela').textContent=jogador.codigo;
+  $('prova').showModal();
+};
+$('limpar').onclick=()=>confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
+$('sair').onclick=()=>confirmar('Sair da festa? Esta cartela será apagada.',()=>{jogador=null;guardar();inicio()});
+
+/* conferência pelo organizador */
+let camera=null,pedido=0;
+function fecharCamera(){
+  pedido++;
+  camera?.getTracks().forEach(t=>t.stop());
+  camera=null;$('video').hidden=true;
+}
+function mostrarResultado(codigo){
+  const grade=cartela(codigo),r=rodada(),res=conferir(grade,r.pedras,r.forma),saiu=new Set(r.pedras);
+  $('resultado').hidden=false;
+  $('veredito').textContent=res.ganhou?'BATEU! Cartela '+codigo:
+    'Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
+  $('veredito').className=res.ganhou?'bateu':'';
+  desenharCartela($('grade-conferida'),grade,n=>saiu.has(n));
+}
+function abrirConferencia(){
+  $('form-conferir').reset();$('resultado').hidden=true;$('erro-conferir').textContent='';
+  $('regra').textContent=`Vale: ${FORMAS[rodada().forma]}`;
+  tela('conferir');
+}
+async function ler(){
+  fecharCamera();
+  const meu=pedido,video=$('video');
+  $('resultado').hidden=true;$('erro-conferir').textContent='';
+  try{
+    const fluxo=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    if(meu!==pedido){fluxo.getTracks().forEach(t=>t.stop());return}
+    camera=fluxo;video.srcObject=fluxo;video.hidden=false;await video.play();
+  }catch{
+    if(meu===pedido){fecharCamera();$('erro-conferir').textContent='Não consegui abrir a câmera. Digite o código da cartela.'}
+    return;
+  }
+  const cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true});
+  (function olhar(){
+    if(meu!==pedido)return;
+    if(video.videoWidth){
+      cv.width=video.videoWidth;cv.height=video.videoHeight;g.drawImage(video,0,0);
+      const lido=jsQR(g.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);
+      const codigo=lido&&lido.data.startsWith('BINGO:')&&limparCodigo(lido.data);
+      if(codigo){fecharCamera();mostrarResultado(codigo);return}
+    }
+    setTimeout(olhar,150);
+  })();
+}
+$('ler').onclick=ler;
+$('form-conferir').onsubmit=e=>{
+  e.preventDefault();fecharCamera();
+  const codigo=limparCodigo(new FormData(e.target).get('codigo'));
+  $('erro-conferir').textContent=codigo?'':'O código tem 6 letras ou números.';
+  if(codigo) mostrarResultado(codigo); else $('resultado').hidden=true;
+};

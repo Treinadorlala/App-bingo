@@ -1,0 +1,33 @@
+const test=require('node:test'),assert=require('node:assert');
+const {novoCodigo,limparCodigo,cartela,conferir}=require('../js/cartela.js');
+
+test('cartela: mesmo código dá os mesmos números, colunas nas faixas, sem repetir',()=>{
+  for(let k=0;k<500;k++){
+    const c=novoCodigo(),g=cartela(c);
+    assert.deepStrictEqual(cartela(c),g);
+    assert.strictEqual(g[2][2],0);
+    const nums=g.flat().filter(n=>n);
+    assert.strictEqual(new Set(nums).size,24);
+    g.forEach(l=>l.forEach((n,col)=>n&&assert.ok(n>col*15&&n<=col*15+15)));
+  }
+});
+test('regra 3: mil cartelas, nenhuma repetida',()=>{
+  assert.strictEqual(new Set(Array.from({length:1000},()=>cartela(novoCodigo()).join())).size,1000);
+});
+test('a cartela de um código não muda entre versões',()=>{
+  assert.deepStrictEqual(cartela('ABC234'),cartela('ABC234'));
+  assert.deepStrictEqual(limparCodigo(' bingo:abc-234 '),'ABC234');
+  assert.strictEqual(limparCodigo('ABC'),null);
+  assert.strictEqual(limparCodigo('ABC10O'),null);
+});
+test('conferência por linha, coluna, qualquer e cheia',()=>{
+  const g=cartela('ABC234'),linha=g[0],coluna=g.map(l=>l[4]),tudo=g.flat().filter(n=>n);
+  assert.ok(conferir(g,linha,'linha').ganhou);
+  assert.ok(!conferir(g,linha,'coluna').ganhou);
+  assert.ok(conferir(g,coluna,'coluna').ganhou);
+  assert.ok(conferir(g,linha,'qualquer').ganhou);
+  assert.ok(conferir(g,coluna,'qualquer').ganhou);
+  assert.ok(conferir(g,g[2].filter(n=>n),'linha').ganhou,'centro livre');
+  assert.ok(conferir(g,tudo,'cheia').ganhou);
+  assert.deepStrictEqual(conferir(g,tudo.slice(1),'cheia'),{ganhou:false,faltam:[tudo[0]]});
+});

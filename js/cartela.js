@@ -1,0 +1,43 @@
+// Cartela e conferência. Sem tela: testável no Node.
+// A cartela nasce do código: o mesmo código dá sempre os mesmos números.
+'use strict';
+const ALFABETO='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function novoCodigo(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>ALFABETO[b%32]).join('');
+}
+// aceita "abc 234", "ABC-234" ou o texto lido do QR; devolve null se não for código
+function limparCodigo(texto){
+  const c=String(texto).toUpperCase().replace(/^\s*BINGO:/,'').replace(/[\s-]/g,'');
+  return c.length===6&&[...c].every(x=>ALFABETO.includes(x))?c:null;
+}
+function gerador(texto){
+  let h=2166136261;
+  for(const ch of texto) h=Math.imul(h^ch.charCodeAt(0),16777619);
+  return ()=>{
+    h=h+0x6D2B79F5|0;
+    let t=Math.imul(h^h>>>15,1|h);
+    t^=t+Math.imul(t^t>>>7,61|t);
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+// 5 linhas x 5 colunas; 0 é o centro livre
+function cartela(codigo){
+  const sorte=gerador(codigo),colunas=[];
+  for(let c=0;c<5;c++){
+    const faixa=Array.from({length:15},(_,i)=>c*15+i+1),col=[];
+    for(let i=0;i<5;i++) col.push(faixa.splice(Math.floor(sorte()*faixa.length),1)[0]);
+    colunas.push(col.sort((a,b)=>a-b));
+  }
+  const linhas=[0,1,2,3,4].map(r=>colunas.map(col=>col[r]));
+  linhas[2][2]=0;
+  return linhas;
+}
+function conferir(grade,pedras,forma){
+  const saiu=new Set(pedras).add(0);
+  const linhas=grade,colunas=grade[0].map((_,c)=>grade.map(l=>l[c]));
+  const grupos={linha:linhas,coluna:colunas,qualquer:[...linhas,...colunas],cheia:[grade.flat()]}[forma];
+  const faltam=grupos.map(g=>g.filter(n=>!saiu.has(n))).sort((a,b)=>a.length-b.length)[0];
+  return {ganhou:!faltam.length,faltam:faltam.sort((a,b)=>a-b)};
+}
+if(typeof module!=='undefined') module.exports={novoCodigo,limparCodigo,cartela,conferir};

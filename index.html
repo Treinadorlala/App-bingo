@@ -12,6 +12,12 @@
   <h1>Bingo</h1>
   <button id="criar">Criar festa</button>
   <button id="continuar">Continuar festa</button>
+  <button id="voltar-cartela" class="leve">Voltar à minha cartela</button>
+  <form id="form-codigo">
+    <label>Entrar numa festa<input name="codigo" placeholder="Código da festa" maxlength="12" autocomplete="off" autocapitalize="characters" required></label>
+    <button class="leve">Entrar</button>
+    <p id="erro-codigo" role="alert"></p>
+  </form>
 </section>
 <section id="preparar" hidden>
   <h2>Preparar rodada</h2>
@@ -24,6 +30,7 @@
       <label><input type="radio" name="forma" value="coluna"> Só coluna (vertical)</label>
       <label><input type="radio" name="forma" value="cheia"> Cartela cheia</label>
     </fieldset>
+    <label><input type="checkbox" name="joga"> Eu também vou jogar</label>
     <button>Começar rodada</button>
   </form>
   <button id="voltar" class="leve">Voltar</button>
@@ -34,13 +41,64 @@
   <canvas id="globo" width="680" height="920" aria-label="Globo de bingo"></canvas>
   <button id="girar">Girar o globo</button>
   <p id="status" aria-live="polite"></p>
+  <button id="abrir-conferir">Conferir batida</button>
+  <button id="abrir-minha" class="leve">Minha cartela</button>
+  <button id="abrir-convite" class="leve">Convidar (QR code)</button>
   <div id="painel" aria-label="Pedras que já saíram"></div>
   <button id="desfazer" class="leve">Desfazer última pedra</button>
   <button id="nova" class="leve">Nova rodada</button>
   <button id="encerrar" class="leve">Encerrar festa</button>
 </section>
+<section id="convite" hidden>
+  <h2>Convide os jogadores</h2>
+  <p>Todos leem o mesmo QR. Cada celular recebe uma cartela diferente.</p>
+  <div id="qr-festa" class="qr" role="img" aria-label="QR code da festa"></div>
+  <p>Código da festa: <strong id="codigo-festa" class="codigo"></strong></p>
+  <p id="sem-web">O QR só funciona quando o app é aberto pelo endereço da internet.</p>
+  <button id="ir-globo">Ir para o globo</button>
+</section>
+<section id="entrar" hidden>
+  <h2>Entrar na festa</h2>
+  <form id="form-entrar">
+    <label>Seu nome ou apelido<input name="nome" maxlength="20" autocomplete="off" required></label>
+    <button>Pegar minha cartela</button>
+  </form>
+</section>
+<section id="cartela" hidden>
+  <h2 id="dono"></h2>
+  <p id="dica"></p>
+  <div id="grade" class="cartela"></div>
+  <button id="mostrar">Bati! Mostrar para conferir</button>
+  <button id="limpar" class="leve">Limpar marcas</button>
+  <button id="sair" class="leve">Sair da festa</button>
+  <button id="volta-globo" class="leve">Voltar ao globo</button>
+</section>
+<section id="conferir" hidden>
+  <h2>Conferir batida</h2>
+  <p id="regra"></p>
+  <button id="ler">Ler QR da cartela</button>
+  <video id="video" playsinline muted hidden></video>
+  <form id="form-conferir">
+    <label>Ou digite o código da cartela<input name="codigo" maxlength="12" autocomplete="off" autocapitalize="characters" required></label>
+    <button class="leve">Conferir código</button>
+  </form>
+  <p id="erro-conferir" role="alert"></p>
+  <div id="resultado" hidden>
+    <p id="veredito" role="status"></p>
+    <div id="grade-conferida" class="cartela"></div>
+  </div>
+  <button id="fechar-conferir" class="leve">Voltar ao globo</button>
+</section>
 <p id="aviso" role="alert"></p>
 </main>
+<dialog id="prova">
+  <form method="dialog">
+    <p>Mostre ao organizador</p>
+    <div id="qr-cartela" class="qr" role="img" aria-label="QR code da cartela"></div>
+    <p>Código: <strong id="codigo-cartela" class="codigo"></strong></p>
+    <button>Fechar</button>
+  </form>
+</dialog>
 <dialog id="dialogo">
   <form method="dialog">
     <p id="pergunta"></p>
@@ -50,6 +108,11 @@
 </dialog>
 <script src="js/jogo.js"></script>
 <script src="js/globo.js"></script>
+<script src="js/cartela.js"></script>
+<script src="js/vendor/qrcode.js"></script>
+<script src="js/vendor/jsQR.js"></script>
 <script src="js/app.js"></script>
+<script src="js/cartelas-tela.js"></script>
+<script>abrir()</script>
 </body>
 </html>

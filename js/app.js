@@ -13,6 +13,7 @@ const rodada=()=>festa.rodadas[festa.rodadas.length-1];
 const globo=criarGlobo($('globo'));
 
 function tela(nome){
+  if(nome!=='conferir') fecharCamera();
   for(const s of document.querySelectorAll('main>section')) s.hidden=s.id!==nome;
   scrollTo(0,0);
 }
@@ -31,11 +32,12 @@ function pintar(){
 function abrirGlobo(){
   const p=rodada().pedras;
   globo.mostrar(p[p.length-1]??null);
+  $('abrir-minha').hidden=!festa.minha;
   pintar();tela('sorteio');
 }
 function travar(sim){
   girando=sim;
-  for(const id of ['girar','desfazer','nova','encerrar']) $(id).disabled=sim;
+  for(const id of ['girar','desfazer','nova','encerrar','abrir-conferir','abrir-minha','abrir-convite']) $(id).disabled=sim;
 }
 function confirmar(pergunta,sim){
   $('pergunta').textContent=pergunta;
@@ -51,14 +53,20 @@ for(let c=0;c<5;c++){
   $('painel').append(linha);
 }
 
-$('criar').onclick=()=>tela('preparar');
+function abrirPreparar(){
+  $('formulario').elements.joga.checked=!!festa?.minha;
+  tela('preparar');
+}
+$('criar').onclick=abrirPreparar;
 $('continuar').onclick=abrirGlobo;
 $('formulario').onsubmit=e=>{
   e.preventDefault();
   const d=new FormData(e.target);
-  festa??={rodadas:[]};
+  const nova=!festa;
+  festa??={rodadas:[],codigo:novoCodigo()};
   festa.rodadas.push(novaRodada(d.get('premio'),d.get('forma')));
-  salvar();e.target.reset();abrirGlobo();
+  if(d.get('joga')) festa.minha??=novoCodigo(); else delete festa.minha;
+  salvar();e.target.reset();nova?abrirConvite():abrirGlobo();
 };
 $('girar').onclick=()=>{
   if(girando)return;
@@ -74,15 +82,32 @@ $('desfazer').onclick=()=>{
     desfazer(rodada());salvar();abrirGlobo();
   });
 };
-$('nova').onclick=()=>confirmar('Encerrar esta rodada e preparar a próxima?',()=>tela('preparar'));
+$('nova').onclick=()=>confirmar('Encerrar esta rodada e preparar a próxima?',abrirPreparar);
 $('encerrar').onclick=()=>confirmar('Encerrar a festa? Tudo será apagado.',()=>{
   festa=null;salvar();inicio();
 });
 $('voltar').onclick=()=>festa?abrirGlobo():inicio();
 
+$('abrir-convite').onclick=()=>abrirConvite();
+$('ir-globo').onclick=abrirGlobo;
+$('abrir-minha').onclick=()=>abrirCartelaOrganizador();
+$('volta-globo').onclick=abrirGlobo;
+$('abrir-conferir').onclick=()=>abrirConferencia();
+$('fechar-conferir').onclick=abrirGlobo;
+$('voltar-cartela').onclick=()=>abrirCartelaJogador();
+
 function inicio(){
   $('continuar').hidden=!festa;
   $('criar').hidden=!!festa;
+  $('voltar-cartela').hidden=!jogador;
   tela('inicio');
 }
-festa?abrirGlobo():inicio();
+// Chamada depois que todos os arquivos carregaram.
+function abrir(){
+  if(festa&&!festa.codigo){festa.codigo=novoCodigo();salvar()}
+  const convite=limparCodigo(new URLSearchParams(location.search).get('f')??'');
+  if(convite&&convite!==festa?.codigo) entrarNaFesta(convite);
+  else if(festa) abrirGlobo();
+  else if(jogador) abrirCartelaJogador();
+  else inicio();
+}

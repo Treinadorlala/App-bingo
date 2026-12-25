@@ -20,5 +20,17 @@ input[type=radio]{width:20px;height:20px;accent-color:var(--acao);vertical-align
 #painel i{font-style:normal;font-size:11px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;opacity:.4}
 #painel i.saiu{opacity:1;background:var(--acao);color:#fff;font-weight:700}
 #painel i.ultima{background:var(--destaque);color:#111}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acao);vertical-align:middle}
+.qr{max-width:260px;margin:12px auto;background:#fff;border-radius:12px;overflow:hidden}
+.qr svg{display:block;width:100%;height:auto}
+.codigo{font:800 24px ui-monospace,monospace;letter-spacing:3px}
+.cartela{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:var(--sup);border-radius:12px;padding:8px;font-size:22px}
+.cartela button{margin:0;padding:0;aspect-ratio:1;border:1px solid #8886;border-radius:10px;background:transparent;color:var(--texto);font-size:22px}
+.cartela button:disabled{opacity:1;cursor:default}
+.cartela button.marcada{background:var(--acao);border-color:var(--acao);color:#fff;animation:salta .25s ease}
+@keyframes salta{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+video{width:100%;border-radius:12px;background:#000}
+.bateu{background:var(--destaque);color:#111;font-weight:800;font-size:20px;padding:12px;border-radius:12px}
 dialog{border:0;border-radius:16px;background:var(--sup);color:var(--texto);max-width:min(340px,90vw);text-align:center}
 dialog::backdrop{background:#0008}

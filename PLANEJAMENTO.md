@@ -1,9 +1,9 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Onda 1 testada pelo dono no celular (funcionando) e ajustada: nova forma "linha ou coluna". Próxima: onda 2 (cartelas, QR e modo sem conexão).
+Onda 2 programada, testada em navegador de computador e publicada; aguardando o teste da pessoa em dois celulares (leitura do QR pela câmera ainda não testada em aparelho). Próxima: onda 3 (modo conectado).
 
-Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (aguardando o dono ativar).
+Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
 ## Pedido inicial do dono (palavras dele)
 App web para bingo, com animação de roleta, cartelas compartilhadas por QR code, seletor de cartela batida na horizontal, vertical ou cheia, conferência rápida "e mais".
@@ -90,6 +90,9 @@ Cobertura: regra 1 (ondas 1 e 3), regra 2 (2 e 3), regra 3 (2), regra 4 (1 e 3),
 
 ## Código (onda 1)
 HTML, CSS e JavaScript puros, sem instalação. index.html (telas), css/app.css, js/jogo.js (regras), js/globo.js (animação e som), js/app.js (telas), testes/jogo.test.js, montar.js (gera bingo.html). A opção "organizador joga" entra na onda 2.
+
+## Código (onda 2)
+js/cartela.js (cartela gerada de um código de 6 caracteres, conferência), js/cartelas-tela.js (convite, cartela, conferência), js/vendor (qrcode-generator 1.4.4, licença MIT; jsQR 1.4.0, licença Apache 2.0). A cartela é sorteada no celular do jogador; repetição é improvável, não impossível. Sem service worker ainda: recarregar sem internet não abre.
 
 ## Terreno pesquisado
 Jogo de azar com exploração comercial é proibido no Brasil. O PL 2.234/2022, que libera bingos, não tem aprovação final confirmada (conferir no Senado). Bingo beneficente pode exigir autorização. Confirmar antes de vender o app para eventos com cartela paga.
