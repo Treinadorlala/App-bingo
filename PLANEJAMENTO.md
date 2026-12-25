@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Na festa, iPhones conectavam e Android não. Publicado caminho reserva: se a ligação direta não abrir em 6 s, o jogador conecta pelo servidor MQTT público broker.emqx.io (js/ponte.js; mqtt 5.3.5, licença MIT). Passam por ele apelido, código da cartela, pedras e batidas; nada é guardado pelo app. Causa provável, não confirmada. Testado só com servidor local; aguardando teste nos celulares.
+Festa encerrada. Android não conectou (causa não confirmada). Publicado: caminho reserva com três servidores MQTT públicos (emqx, hivemq, mosquitto) e tela diagnostico.html para ver o que cada celular alcança. Aguardando print do teste num Android; se aparecer sem "retransmissão" e sem reserva OK, o próximo passo é um servidor TURN em conta própria gratuita.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

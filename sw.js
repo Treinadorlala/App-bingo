@@ -12,7 +12,7 @@ self.addEventListener('fetch',e=>{
   const pedido=e.request;
   if(pedido.method!=='GET'||new URL(pedido.url).origin!==location.origin) return;
   e.respondWith((async()=>{
-    const c=await caches.open(CACHE),pagina=pedido.mode==='navigate';
+    const c=await caches.open(CACHE),pagina=pedido.mode==='navigate'&&/\/(index\.html)?$/.test(new URL(pedido.url).pathname);
     try{
       const r=await fetch(pedido);
       if(r.ok) c.put(pagina?'./':pedido,r.clone());

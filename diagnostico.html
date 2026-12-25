@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de conexão do bingo</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:420px;margin:auto;padding:16px;background:#f2f7f3;color:#1d1b1b}
+li{margin:6px 0}h1{font-size:22px}button{width:100%;padding:14px;border:0;border-radius:99px;background:#14704a;color:#fff;font:700 18px system-ui}</style>
+</head>
+<body>
+<h1>Teste de conexão</h1>
+<p>Espere até aparecer "Terminou" e mande um print desta tela.</p>
+<ul id="lista"></ul>
+<p id="fim">Testando...</p>
+<button onclick="location.reload()">Testar de novo</button>
+<script>
+'use strict';
+const lista=document.getElementById('lista');
+function linha(nome){
+  const li=document.createElement('li');li.textContent=nome+': testando...';lista.append(li);
+  return r=>li.textContent=nome+': '+r;
+}
+function servidor(nome,url,protocolo){
+  const diz=linha(nome);
+  return new Promise(fim=>{
+    let ws;
+    const pronto=r=>{clearTimeout(t);diz(r);if(ws){ws.onopen=ws.onerror=null;ws.close()}fim()};
+    const t=setTimeout(()=>pronto('FALHOU (demorou)'),10000);
+    try{ws=new WebSocket(url,protocolo);ws.onopen=()=>pronto('OK');ws.onerror=()=>pronto('FALHOU')}
+    catch{pronto('FALHOU')}
+  });
+}
+async function direta(){
+  const diz=linha('Ligação direta'),tipos=new Set();
+  try{
+    const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},
+      {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}]});
+    pc.createDataChannel('t');
+    pc.onicecandidate=e=>{
+      const c=e.candidate?.candidate;if(!c)return;
+      const p=c.split(' '),tipo=p[p.indexOf('typ')+1];
+      tipos.add(tipo==='host'?(p[4].endsWith('.local')?'local escondido':'local visível'):tipo==='srflx'?'internet':'retransmissão');
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise(f=>setTimeout(f,9000));
+    pc.close();
+    diz([...tipos].join(', ')||'nada');
+  }catch{diz('FALHOU')}
+}
+Promise.all([
+  direta(),
+  servidor('Servidor principal','wss://0.peerjs.com/peerjs?key=peerjs&id=teste'+Math.random().toString(36).slice(2)+'&token=t'),
+  servidor('Reserva 1','wss://broker.emqx.io:8084/mqtt','mqtt'),
+  servidor('Reserva 2','wss://broker.hivemq.com:8884/mqtt','mqtt'),
+  servidor('Reserva 3','wss://test.mosquitto.org:8081/mqtt','mqtt')
+]).then(()=>{
+  linha('Aparelho')((navigator.userAgent.match(/(SamsungBrowser|CriOS|Chrome|Version)\/\d+/g)||['outro']).join(' '));
+  document.getElementById('fim').textContent='Terminou.';
+});
+</script>
+</body>
+</html>
