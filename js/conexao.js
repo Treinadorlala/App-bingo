@@ -88,8 +88,9 @@ function mostrarPorUm(){
   const r=rodada(),todos=[...ligados.values()];
   if(festa.minha) todos.push({nome:'Você',codigo:festa.minha});
   todos.push(...(festa.papeis??[]));
-  const porUm=todos.filter(j=>conferir(cartela(j.codigo),pedrasVisiveis(),r.forma,r.meta).faltam.length===1);
-  $('por-um').textContent=r.auto&&porUm.length&&!vencedores().length?'Falta 1 para: '+porUm.map(j=>j.nome).join(', '):'';
+  // quem narra só vê quantos: não sabe quem é nem se já completou, para poder passar batido
+  const naFina=todos.filter(j=>conferir(cartela(j.codigo),pedrasVisiveis(),r.forma,r.meta).faltam.length<=1).length;
+  $('por-um').textContent=naFina&&!vencedores().length?`Tem ${naFina} na fina.`:'';
 }
 function botao(texto,acao,classe=''){
   const b=document.createElement('button');
@@ -228,7 +229,9 @@ function pintarCartela(){
     return;
   }
   const u=jogo.pedras[jogo.pedras.length-1];
-  $('info').textContent=`Rodada ${jogo.rodada}: ${nomeForma(jogo.forma,jogo.meta)}. `+(u?`Última pedra: ${letra(u)} ${u}`:'Aguardando a primeira pedra.');
+  // sem marcação automática a última pedra não aparece: é preciso ouvir quem canta
+  $('info').textContent=`Rodada ${jogo.rodada}: ${nomeForma(jogo.forma,jogo.meta)}.`+
+    (!u?' Aguardando a primeira pedra.':auto?` Última pedra: ${letra(u)} ${u}`:'');
   const res=conferir(cartela(jogador.codigo),jogo.pedras,jogo.forma,jogo.meta);
   const completou=auto&&res.ganhou&&!jogo.vencedores.length;
   if(completou&&!$('dica').classList.contains('bateu')) navigator.vibrate?.([200,100,200]);

@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Dono confirmou conexão, instalação e impressão. Publicado: ao fim da rodada (ou antes da primeira pedra), "Limpar" gera cartela nova; no meio da rodada conectada só limpa as marcas; sem conexão a troca pede confirmação. Aguardando teste.
+Publicado a pedido do dono: sem marcação automática o jogador não vê a última pedra; quem narra vê só "Tem N na fina" (cartelas por uma pedra ou completas e ainda não declaradas), sem nomes. Aguardando teste, junto com a troca de cartela.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
