@@ -3,6 +3,8 @@
 ## Estado atual
 Onda 1 testada pelo dono no celular (funcionando) e ajustada: nova forma "linha ou coluna". Próxima: onda 2 (cartelas, QR e modo sem conexão).
 
+Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (aguardando o dono ativar).
+
 ## Pedido inicial do dono (palavras dele)
 App web para bingo, com animação de roleta, cartelas compartilhadas por QR code, seletor de cartela batida na horizontal, vertical ou cheia, conferência rápida "e mais".
 
