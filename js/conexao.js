@@ -196,8 +196,6 @@ function ouvir(d){
     // rodada nova começa com a cartela limpa
     if(jogador.rodada!==undefined&&jogador.rodada!==d.rodada){jogador.marcas=[];$('retorno').textContent=''}
     jogador.rodada=d.rodada;
-    // automática: as marcas vêm das pedras (e ficam guardadas se a conexão cair)
-    if(d.auto){const saiu=new Set(d.pedras);jogador.marcas=cartela(jogador.codigo).flat().filter(n=>saiu.has(n))}
     guardar();pintarCartela();
   }
   if(d.t==='resposta'){
@@ -208,22 +206,35 @@ function ouvir(d){
 }
 function pintarCartela(){
   if($('cartela').hidden||$('volta-globo').hidden===false||!jogador) return;
-  const vivo=conectado(),auto=vivo&&jogo.auto;
+  // a chave é de cada jogador; enquanto não mexer, vale o que o organizador marcou na rodada
+  const vivo=conectado(),auto=vivo&&(jogador.auto??jogo.auto);
+  $('linha-auto').hidden=!vivo;$('chave-auto').checked=!!auto;
+  // automática: as marcas vêm das pedras (e ficam guardadas se a conexão cair)
+  if(auto){
+    const saiu=new Set(jogo.pedras);
+    jogador.marcas=cartela(jogador.codigo).flat().filter(n=>saiu.has(n));guardar();
+  }
   $('limpar').hidden=auto;
   $('mostrar').textContent=vivo?'Bati!':'Bati! Mostrar para conferir';
   desenharCartelaJogador(auto);
   if(!vivo){
     $('info').textContent=temRede()?'Sem conexão com o organizador.':'';
-    $('dica').textContent='Toque no número quando ele for cantado.';
+    destacar('Toque no número quando ele for cantado.',false);
     return;
   }
   const u=jogo.pedras[jogo.pedras.length-1];
   $('info').textContent=`Rodada ${jogo.rodada}: ${nomeForma(jogo.forma,jogo.meta)}. `+(u?`Última pedra: ${letra(u)} ${u}`:'Aguardando a primeira pedra.');
   const res=conferir(cartela(jogador.codigo),jogo.pedras,jogo.forma,jogo.meta);
-  $('dica').textContent=jogo.campeao?`Vencedor: ${jogo.campeao}`:
-    jogo.vencedores.length?(jogo.voce?'Você bateu!':'Bingo de '+jogo.vencedores.join(', ')):
-    !auto?'Marque os números e fique de olho para não passar batido!':
-    res.ganhou?'Você completou! Toque em Bati!':res.faltam.length===1?'Falta 1!':'Marcação automática.';
+  const completou=auto&&res.ganhou&&!jogo.vencedores.length;
+  if(completou&&!$('dica').classList.contains('bateu')) navigator.vibrate?.([200,100,200]);
+  if(jogo.campeao) destacar(`Vencedor: ${jogo.campeao}`,true);
+  else if(jogo.vencedores.length) destacar(jogo.voce?'VOCÊ BATEU!':'Bingo de '+jogo.vencedores.join(', '),jogo.voce);
+  else if(completou) destacar('VOCÊ BATEU! Toque em Bati!',true);
+  else destacar(!auto?'Marque os números e fique de olho para não passar batido!':
+    res.faltam.length===1?'Falta 1!':'Marcação automática.',false);
+}
+function destacar(texto,forte){
+  $('dica').textContent=texto;$('dica').classList.toggle('bateu',!!forte);
 }
 function baterConectado(){
   $('retorno').textContent='';

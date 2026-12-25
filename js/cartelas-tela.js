@@ -69,12 +69,14 @@ function abrirCartelaOrganizador(){
   const r=rodada(),grade=cartela(festa.minha);
   const res=conferir(grade,r.pedras,r.forma,r.meta);
   $('dono').textContent='Minha cartela';$('info').textContent='';$('retorno').textContent='';
-  if(r.auto){
+  const auto=festa.minhaAuto??!!r.auto;
+  $('linha-auto').hidden=false;$('chave-auto').checked=auto;
+  if(auto){
     const saiu=new Set(r.pedras);
-    $('dica').textContent=res.ganhou?'Você completou!':res.faltam.length===1?'Falta 1!':'Marca sozinha conforme o globo sorteia.';
+    destacar(res.ganhou?'VOCÊ BATEU! Toque em Bati!':res.faltam.length===1?'Falta 1!':'Marca sozinha conforme o globo sorteia.',res.ganhou);
     desenharCartela($('grade'),grade,n=>saiu.has(n));
   } else {
-    $('dica').textContent='Marque os números e fique de olho para não passar batido!';
+    destacar('Marque os números e fique de olho para não passar batido!',false);
     const marcas=new Set(r.minhas??[]);
     desenharCartela($('grade'),grade,n=>marcas.has(n),(n,c)=>{
       marcas.has(n)?marcas.delete(n):marcas.add(n);
@@ -86,7 +88,7 @@ function abrirCartelaOrganizador(){
   for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
   // na marcação na mão o botão aparece sempre, para não entregar a batida
   $('trocar-papel').hidden=false;
-  $('volta-globo').hidden=false;$('bati-org').hidden=r.auto&&!res.ganhou;
+  $('volta-globo').hidden=false;$('bati-org').hidden=auto&&!res.ganhou;
   tela('cartela');
 }
 function entrarNaFesta(codigo){
@@ -112,6 +114,11 @@ $('form-codigo').onsubmit=e=>{
   e.preventDefault();
   if(!entrarNaFesta(new FormData(e.target).get('codigo'))) $('erro-codigo').textContent='O código tem 6 letras ou números.';
   else{$('erro-codigo').textContent='';e.target.reset()}
+};
+// a mesma chave serve ao jogador e ao organizador que também joga
+$('chave-auto').onchange=e=>{
+  if($('volta-globo').hidden){jogador.auto=e.target.checked;guardar();pintarCartela()}
+  else{festa.minhaAuto=e.target.checked;salvar();abrirCartelaOrganizador()}
 };
 $('mostrar').onclick=()=>{
   if(conectado()) return baterConectado();

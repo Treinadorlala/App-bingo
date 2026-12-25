@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Festa encerrada. Android não conectou (causa não confirmada). Publicado: caminho reserva com três servidores MQTT públicos (emqx, hivemq, mosquitto) e tela diagnostico.html para ver o que cada celular alcança. Aguardando print do teste num Android; se aparecer sem "retransmissão" e sem reserva OK, o próximo passo é um servidor TURN em conta própria gratuita.
+Android conectou no teste do dono (testado com um jogador). Publicado: chave "Marcar automaticamente" na tela de quem joga (começa conforme a opção da rodada; só aparece conectado) e aviso grande "VOCÊ BATEU!" quando a cartela completa na automática; a batida continua declarada no botão. Falta testar com vários jogadores.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
