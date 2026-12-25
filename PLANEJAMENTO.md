@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Pedido do dono publicado: tela do globo com os botões secundários numa gaveta "Mais opções" (Imprimir cartelas por último). Aguardando teste.
+Pedido do dono publicado: tela do globo com gaveta "Mais opções" (Cartelas de papel, Convidar e Imprimir por último); Desfazer, Nova rodada e Encerrar ficam abaixo da tabela. Aguardando teste.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
