@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Onda 2 programada, testada em navegador de computador e publicada; aguardando o teste da pessoa em dois celulares (leitura do QR pela câmera ainda não testada em aparelho). Próxima: onda 3 (modo conectado).
+Onda 2 programada, testada em navegador de computador e publicada; aguardando o teste da pessoa em dois celulares (leitura do QR pela câmera ainda não testada em aparelho). Corrigido: convite não abria por mistura de arquivos antigos em cache; "Minha cartela" agora sempre aparece para o organizador. Próxima: onda 3 (modo conectado).
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

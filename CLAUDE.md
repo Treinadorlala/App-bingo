@@ -7,6 +7,7 @@ Antes de qualquer mudança, leia PLANEJAMENTO.md. Ao terminar, atualize a planta
 Instalar: nada a instalar (Node só para testar).
 Rodar: abrir index.html no navegador.
 Testar: npm test
+Ao publicar mudança em css/ ou js/: subir o número ?v= no index.html (evita mistura com arquivos antigos no celular).
 Build (arquivo único bingo.html): npm run build
 
 ## Regras que não podem quebrar

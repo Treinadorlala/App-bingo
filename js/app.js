@@ -32,7 +32,6 @@ function pintar(){
 function abrirGlobo(){
   const p=rodada().pedras;
   globo.mostrar(p[p.length-1]??null);
-  $('abrir-minha').hidden=!festa.minha;
   pintar();tela('sorteio');
 }
 function travar(sim){
@@ -90,7 +89,12 @@ $('voltar').onclick=()=>festa?abrirGlobo():inicio();
 
 $('abrir-convite').onclick=()=>abrirConvite();
 $('ir-globo').onclick=abrirGlobo;
-$('abrir-minha').onclick=()=>abrirCartelaOrganizador();
+$('abrir-minha').onclick=()=>{
+  if(festa.minha) return abrirCartelaOrganizador();
+  confirmar('Você também vai jogar? Vou criar a sua cartela.',()=>{
+    festa.minha=novoCodigo();salvar();abrirCartelaOrganizador();
+  });
+};
 $('volta-globo').onclick=abrirGlobo;
 $('abrir-conferir').onclick=()=>abrirConferencia();
 $('fechar-conferir').onclick=abrirGlobo;
