@@ -1,0 +1,88 @@
+// Telas do organizador (onda 1).
+'use strict';
+const $=id=>document.getElementById(id);
+const CHAVE='bingo-festa';
+let festa=null,girando=false;
+try{festa=lerFesta(localStorage.getItem(CHAVE))}catch{}
+
+function salvar(){
+  try{festa?localStorage.setItem(CHAVE,JSON.stringify(festa)):localStorage.removeItem(CHAVE)}
+  catch{$('aviso').textContent='Este navegador não deixa guardar: não recarregue a página.'}
+}
+const rodada=()=>festa.rodadas[festa.rodadas.length-1];
+const globo=criarGlobo($('globo'));
+
+function tela(nome){
+  for(const s of document.querySelectorAll('main>section')) s.hidden=s.id!==nome;
+  scrollTo(0,0);
+}
+function pintar(){
+  const r=rodada(),p=r.pedras,u=p[p.length-1];
+  $('titulo').textContent=`Rodada ${festa.rodadas.length}: ${FORMAS[r.forma]}`;
+  $('premio').textContent=r.premio?`Prêmio: ${r.premio}`:'';
+  $('status').textContent=u?`Saiu ${letra(u)} ${u}. Restam ${75-p.length}.`:'75 pedras no globo';
+  $('girar').disabled=p.length===75;
+  $('desfazer').disabled=!p.length;
+  for(const i of $('painel').querySelectorAll('i')){
+    i.classList.toggle('saiu',p.includes(+i.textContent));
+    i.classList.toggle('ultima',+i.textContent===u);
+  }
+}
+function abrirGlobo(){
+  const p=rodada().pedras;
+  globo.mostrar(p[p.length-1]??null);
+  pintar();tela('sorteio');
+}
+function travar(sim){
+  girando=sim;
+  for(const id of ['girar','desfazer','nova','encerrar']) $(id).disabled=sim;
+}
+function confirmar(pergunta,sim){
+  $('pergunta').textContent=pergunta;
+  const d=$('dialogo');
+  d.returnValue='';
+  d.onclose=()=>{if(d.returnValue==='sim')sim()};
+  d.showModal();
+}
+
+for(let c=0;c<5;c++){
+  const linha=document.createElement('div');
+  linha.innerHTML=`<b>${'BINGO'[c]}</b>`+Array.from({length:15},(_,i)=>`<i>${c*15+i+1}</i>`).join('');
+  $('painel').append(linha);
+}
+
+$('criar').onclick=()=>tela('preparar');
+$('continuar').onclick=abrirGlobo;
+$('formulario').onsubmit=e=>{
+  e.preventDefault();
+  const d=new FormData(e.target);
+  festa??={rodadas:[]};
+  festa.rodadas.push(novaRodada(d.get('premio'),d.get('forma')));
+  salvar();e.target.reset();abrirGlobo();
+};
+$('girar').onclick=()=>{
+  if(girando)return;
+  const n=sortear(rodada());
+  if(n===null)return;
+  salvar(); // grava antes da animação: recarregar não perde a pedra
+  travar(true);$('status').textContent='Girando...';
+  globo.girar(n,()=>{travar(false);pintar()});
+};
+$('desfazer').onclick=()=>{
+  const p=rodada().pedras,u=p[p.length-1];
+  confirmar(`Desfazer a pedra ${letra(u)} ${u}? Ela volta para o globo.`,()=>{
+    desfazer(rodada());salvar();abrirGlobo();
+  });
+};
+$('nova').onclick=()=>confirmar('Encerrar esta rodada e preparar a próxima?',()=>tela('preparar'));
+$('encerrar').onclick=()=>confirmar('Encerrar a festa? Tudo será apagado.',()=>{
+  festa=null;salvar();inicio();
+});
+$('voltar').onclick=()=>festa?abrirGlobo():inicio();
+
+function inicio(){
+  $('continuar').hidden=!festa;
+  $('criar').hidden=!!festa;
+  tela('inicio');
+}
+festa?abrirGlobo():inicio();

@@ -1,0 +1,8 @@
+{
+  "name": "bingo",
+  "private": true,
+  "scripts": {
+    "test": "node --test testes/*.test.js",
+    "build": "node montar.js"
+  }
+}
