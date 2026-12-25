@@ -59,7 +59,7 @@ function declarar({nome,codigo}){
   // empate só vale para quem bateu na mesma pedra
   if(!r.vencedores.some(v=>v.codigo===codigo&&v.nome===nome)){
     r.vencedores.push({nome,codigo});delete r.desempate;
-    salvar();
+    salvar();confete();
   }
   abrirGlobo();
   return res;
@@ -162,6 +162,8 @@ function ouvir(d){
   if(!jogador||typeof d!=='object'||!d) return;
   ouvidoEm=Date.now();
   if(d.t==='estado'){
+    // confete só na hora em que o bingo acontece, não ao reabrir
+    if(jogo&&!jogo.vencedores.length&&d.vencedores.length) confete();
     jogo=d;
     // rodada nova começa com a cartela limpa
     if(jogador.rodada!==undefined&&jogador.rodada!==d.rodada){jogador.marcas=[];$('retorno').textContent=''}

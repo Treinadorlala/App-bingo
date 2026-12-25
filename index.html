@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bingo</title>
-<link rel="stylesheet" href="css/app.css?v=9">
+<meta name="theme-color" content="#14704a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="css/app.css?v=10">
 </head>
 <body>
 <main>
@@ -12,6 +16,7 @@
   <h1>Bingo</h1>
   <button id="criar">Criar festa</button>
   <button id="continuar">Continuar festa</button>
+  <button id="instalar" class="leve" hidden>Instalar no celular</button>
   <button id="voltar-cartela" class="leve">Voltar à minha cartela</button>
   <form id="form-codigo">
     <label>Entrar numa festa<input name="codigo" placeholder="Código da festa" maxlength="12" autocomplete="off" autocapitalize="characters" required></label>
@@ -49,6 +54,7 @@
   <button id="abrir-conferir">Conferir batida</button>
   <button id="abrir-minha" class="leve">Minha cartela</button>
   <button id="abrir-papeis" class="leve">Cartelas de papel</button>
+  <button id="abrir-imprimir" class="leve">Imprimir cartelas</button>
   <button id="abrir-convite" class="leve">Convidar (QR code)</button>
   <div id="painel" aria-label="Pedras que já saíram"></div>
   <button id="desfazer" class="leve">Desfazer última pedra</button>
@@ -101,6 +107,16 @@
   </div>
   <button id="fechar-conferir" class="leve">Voltar ao globo</button>
 </section>
+<section id="imprimir-tela" hidden>
+  <h2>Imprimir cartelas</h2>
+  <form id="form-imprimir">
+    <label>Quantas cartelas? (até 60)<input name="quantas" inputmode="numeric" value="8" maxlength="2"></label>
+    <button class="leve">Gerar cartelas</button>
+  </form>
+  <button id="imprimir" hidden>Imprimir ou salvar em PDF</button>
+  <button id="fechar-imprimir" class="leve">Voltar ao globo</button>
+  <div id="folhas"></div>
+</section>
 <section id="papeis" hidden>
   <h2>Cartelas de papel</h2>
   <form id="form-papel">
@@ -138,16 +154,17 @@
     <button value="sim">Confirmar</button>
   </form>
 </dialog>
-<script src="js/jogo.js?v=9"></script>
-<script src="js/globo.js?v=9"></script>
-<script src="js/cartela.js?v=9"></script>
-<script src="js/vendor/qrcode.js?v=9"></script>
-<script src="js/vendor/jsQR.js?v=9"></script>
-<script src="js/vendor/peerjs.js?v=9"></script>
-<script src="js/conexao.js?v=9"></script>
-<script src="js/app.js?v=9"></script>
-<script src="js/foto.js?v=9"></script>
-<script src="js/cartelas-tela.js?v=9"></script>
+<script src="js/jogo.js?v=10"></script>
+<script src="js/globo.js?v=10"></script>
+<script src="js/cartela.js?v=10"></script>
+<script src="js/vendor/qrcode.js?v=10"></script>
+<script src="js/vendor/jsQR.js?v=10"></script>
+<script src="js/vendor/peerjs.js?v=10"></script>
+<script src="js/conexao.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script src="js/foto.js?v=10"></script>
+<script src="js/cartelas-tela.js?v=10"></script>
+<script src="js/extras.js?v=10"></script>
 <script>abrir()</script>
 </body>
 </html>

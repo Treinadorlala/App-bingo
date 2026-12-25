@@ -136,6 +136,7 @@ function mostrarResultado(codigo){
   $('veredito').textContent=res.ganhou?'BATEU! Cartela '+(dePapel(codigo)?'de papel':codigo):
     'Ainda não bateu. Falta: '+res.faltam.map(n=>letra(n)+' '+n).join(', ');
   $('veredito').className=res.ganhou?'bateu':'';
+  if(res.ganhou) confete();
   desenharCartela($('grade-conferida'),grade,n=>saiu.has(n));
 }
 function abrirConferencia(){

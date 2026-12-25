@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Leitura da foto passou a endireitar a imagem (torta, deitada ou de cabeça para baixo). Na foto da cartela de papel do dono e em 12 variações simuladas leu 23 ou 24 de 24. Aguardando novo teste no celular. Próxima: onda 5.
+Onda 5 publicada: imprimir cartelas, instalar no celular, confete e app abrindo sem internet. Corrigido desequilíbrio dos números da coluna N. Aguardando o ensaio de uma rodada completa pelo dono.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
@@ -99,6 +99,9 @@ js/conexao.js (modo conectado, PeerJS 1.5.5 em js/vendor, licença MIT). O organ
 
 ## Código (onda 4)
 js/foto.js (foto, leitura com Tesseract.js 5.1.1 guardado em js/vendor/ocr, licença Apache 2.0; a foto não sai do celular). A cartela de papel vira o código "F" + 48 dígitos, que usa a mesma conferência das outras.
+
+## Código (onda 5)
+js/extras.js (confete, impressão, instalação), sw.js (rede primeiro, cópia sem internet), manifest.webmanifest, icones/. O leitor de foto fica guardado depois do primeiro uso.
 
 ## Terreno pesquisado
 Jogo de azar com exploração comercial é proibido no Brasil. O PL 2.234/2022, que libera bingos, não tem aprovação final confirmada (conferir no Senado). Bingo beneficente pode exigir autorização. Confirmar antes de vender o app para eventos com cartela paga.

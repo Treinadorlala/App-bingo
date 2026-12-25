@@ -38,12 +38,13 @@ function cartela(codigo){
   const sorte=gerador(codigo),colunas=[];
   for(let c=0;c<5;c++){
     const faixa=Array.from({length:15},(_,i)=>c*15+i+1),col=[];
-    for(let i=0;i<5;i++) col.push(faixa.splice(Math.floor(sorte()*faixa.length),1)[0]);
-    colunas.push(col.sort((a,b)=>a-b));
+    // a coluna N tem só 4: o meio é livre
+    for(let i=0;i<(c===2?4:5);i++) col.push(faixa.splice(Math.floor(sorte()*faixa.length),1)[0]);
+    col.sort((a,b)=>a-b);
+    if(c===2) col.splice(2,0,0);
+    colunas.push(col);
   }
-  const linhas=[0,1,2,3,4].map(r=>colunas.map(col=>col[r]));
-  linhas[2][2]=0;
-  return linhas;
+  return [0,1,2,3,4].map(r=>colunas.map(col=>col[r]));
 }
 function conferir(grade,pedras,forma){
   const saiu=new Set(pedras).add(0);

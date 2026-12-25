@@ -38,3 +38,11 @@ test('cartela de papel vai e volta pelo código; repetida ou fora de 1-75 é rec
   assert.strictEqual(limparCodigo('F'+'01'.repeat(24)),null);
   assert.strictEqual(limparCodigo('F99'+c.slice(3)),null);
 });
+test('todos os números de cada coluna aparecem com a mesma frequência',()=>{
+  const f=Array(76).fill(0),N=30000;
+  for(let i=0;i<N;i++) for(const n of cartela(novoCodigo()).flat()) f[n]++;
+  for(let n=1;n<=75;n++){
+    const esperado=(n>30&&n<=45?4:5)/15;
+    assert.ok(Math.abs(f[n]/N-esperado)<.015,`${n}: ${f[n]/N}`);
+  }
+});
