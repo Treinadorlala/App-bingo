@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Android conectou no teste do dono (testado com um jogador). Publicado: chave "Marcar automaticamente" na tela de quem joga (começa conforme a opção da rodada; só aparece conectado) e aviso grande "VOCÊ BATEU!" quando a cartela completa na automática; a batida continua declarada no botão. Falta testar com vários jogadores.
+Dono confirmou que todos os jogadores conectaram (iPhone e Android). Ainda sem confirmação em aparelho real: impressão e instalação no celular.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
