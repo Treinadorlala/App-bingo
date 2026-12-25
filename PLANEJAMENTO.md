@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Dono confirmou que todos os jogadores conectaram (iPhone e Android). Ainda sem confirmação em aparelho real: impressão e instalação no celular.
+Dono confirmou conexão, instalação e impressão. Publicado: ao fim da rodada (ou antes da primeira pedra), "Limpar" gera cartela nova; no meio da rodada conectada só limpa as marcas; sem conexão a troca pede confirmação. Aguardando teste.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

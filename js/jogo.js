@@ -6,6 +6,10 @@ const nomeForma=(forma,meta)=>forma==='quantidade'?`${meta} pedras marcadas`:FOR
 const proximaMeta=meta=>Math.min(24,meta+5);
 const letra=n=>'BINGO'[Math.floor((n-1)/15)];
 
+// Cartela nova só antes da primeira pedra ou depois do vencedor (nas etapas por
+// quantidade a rodada só acaba na última, de 24).
+const rodadaAcabou=(forma,meta,pedras,vencedores)=>
+  !pedras.length||(vencedores.length>0&&!(forma==='quantidade'&&meta<24));
 function aleatorio(max){
   const lim=Math.floor(4294967296/max)*max,a=new Uint32Array(1);
   do{crypto.getRandomValues(a)}while(a[0]>=lim);
@@ -32,4 +36,4 @@ function lerFesta(texto){
     return ok?f:null;
   }catch{return null}
 }
-if(typeof module!=='undefined') module.exports={nomeForma,proximaMeta,FORMAS,letra,novaRodada,sortear,desfazer,lerFesta};
+if(typeof module!=='undefined') module.exports={rodadaAcabou,nomeForma,proximaMeta,FORMAS,letra,novaRodada,sortear,desfazer,lerFesta};

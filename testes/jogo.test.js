@@ -22,3 +22,11 @@ test('regra 4: festa guardada volta igual; dado estragado é ignorado',()=>{
 });
 test('forma padrão vale linha ou coluna',()=>assert.strictEqual(novaRodada('','').forma,'qualquer'));
 test('letras por faixa',()=>assert.deepStrictEqual([1,15,16,45,46,75].map(letra),['B','B','I','N','G','O']));
+test('cartela nova: antes da primeira pedra ou depois do vencedor',()=>{
+  const {rodadaAcabou}=require('../js/jogo.js');
+  assert.ok(rodadaAcabou('linha',undefined,[],[]));
+  assert.ok(!rodadaAcabou('linha',undefined,[1],[]));
+  assert.ok(rodadaAcabou('linha',undefined,[1],['Ana']));
+  assert.ok(!rodadaAcabou('quantidade',5,[1],['Ana']));
+  assert.ok(rodadaAcabou('quantidade',24,[1],['Ana']));
+});

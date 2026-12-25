@@ -210,11 +210,16 @@ function pintarCartela(){
   const vivo=conectado(),auto=vivo&&(jogador.auto??jogo.auto);
   $('linha-auto').hidden=!vivo;$('chave-auto').checked=!!auto;
   // automática: as marcas vêm das pedras (e ficam guardadas se a conexão cair)
-  if(auto){
+  // cartela trocada depois do vencedor fica limpa até a próxima rodada
+  if(auto&&!(jogador.trocouNa===jogo.rodada&&jogo.vencedores.length)){
     const saiu=new Set(jogo.pedras);
     jogador.marcas=cartela(jogador.codigo).flat().filter(n=>saiu.has(n));guardar();
   }
-  $('limpar').hidden=auto;
+  // sem conexão não dá para saber se acabou: a troca fica liberada, com confirmação
+  const troca=!vivo||rodadaAcabou(jogo.forma,jogo.meta,jogo.pedras,jogo.vencedores);
+  $('limpar').hidden=auto&&!troca;
+  $('limpar').textContent=troca?'Limpar e pegar cartela nova':'Limpar marcas';
+  $('limpar').dataset.troca=troca?'sim':'';
   $('mostrar').textContent=vivo?'Bati!':'Bati! Mostrar para conferir';
   desenharCartelaJogador(auto);
   if(!vivo){

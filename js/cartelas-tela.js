@@ -85,7 +85,9 @@ function abrirCartelaOrganizador(){
       c.setAttribute('aria-pressed',marcas.has(n));
     });
   }
-  for(const id of ['mostrar','limpar','sair']) $(id).hidden=true;
+  $('mostrar').hidden=true;$('sair').hidden=true;
+  $('limpar').hidden=!rodadaAcabou(r.forma,r.meta,r.pedras,r.vencedores??[]);
+  $('limpar').textContent='Limpar e pegar cartela nova';
   // na marcação na mão o botão aparece sempre, para não entregar a batida
   $('trocar-papel').hidden=false;
   $('volta-globo').hidden=false;$('bati-org').hidden=auto&&!res.ganhou;
@@ -127,7 +129,27 @@ $('mostrar').onclick=()=>{
   $('codigo-cartela').parentElement.hidden=dePapel(jogador.codigo);
   $('prova').showModal();
 };
-$('limpar').onclick=()=>confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
+function usarCartela(codigo){
+  jogador.codigo=codigo;jogador.marcas=[];jogador.trocouNa=jogo?.rodada;guardar();
+  // avisa o organizador qual é a cartela agora
+  if(conectado()) linhaDireta.send({t:'entrar',nome:jogador.nome,codigo});
+  abrirCartelaJogador();
+}
+function trocarMinha(codigo){
+  festa.minha=codigo;delete rodada().minhas;salvar();abrirCartelaOrganizador();
+}
+$('limpar').onclick=()=>{
+  if($('volta-globo').hidden===false) // organizador
+    return confirmar('Limpar e pegar uma cartela nova?',()=>trocarMinha(novoCodigo()));
+  if(!$('limpar').dataset.troca)
+    return confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
+  const pergunta=conectado()?'Limpar e pegar uma cartela nova?':'Só troque se a rodada terminou. Limpar e pegar outra cartela?';
+  confirmar(pergunta,()=>{
+    // quem joga com papel fotografa a próxima
+    if(dePapel(jogador.codigo)) abrirPapel(usarCartela,abrirCartelaJogador);
+    else usarCartela(novoCodigo());
+  });
+};
 $('sair').onclick=()=>confirmar('Sair da festa? Esta cartela será apagada.',()=>{sairDaConexao();jogador=null;guardar();inicio()});
 
 /* conferência pelo organizador */
