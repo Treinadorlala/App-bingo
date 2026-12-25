@@ -87,10 +87,35 @@ function acharNumeros(todas){
     if(n){n.partes.push(m);n.x1=Math.max(n.x1,m.x1);n.y0=Math.min(n.y0,m.y0);n.y1=Math.max(n.y1,m.y1)}
     else numeros.push({partes:[m],x0:m.x0,x1:m.x1,y0:m.y0,y1:m.y1});
   }
-  return {altura,numeros:numeros.filter(n=>n.partes.length<=2).slice(0,60)};
+  return {altura,digitos:digitos.filter(m=>Math.abs(m.h-altura)<altura*.25),numeros:numeros.filter(n=>n.partes.length<=2).slice(0,60)};
 }
+// Quanto a cartela está torta: cada algarismo e seu vizinho mais próximo formam uma
+// direção de linha ou de coluna.
+function inclinacao(digitos){
+  const c=digitos.slice(0,300).map(m=>[(m.x0+m.x1)/2,(m.y0+m.y1)/2]),angulos=[];
+  for(const a of c){
+    let perto=null,dist=Infinity;
+    for(const b of c){const d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d&&d<dist){dist=d;perto=b}}
+    if(perto){
+      const g=Math.atan2(perto[1]-a[1],perto[0]-a[0])*180/Math.PI;
+      angulos.push(((g%90)+135)%90-45);
+    }
+  }
+  return angulos.sort((a,b)=>a-b)[angulos.length>>1]??0;
+}
+function girar(cv,graus){
+  const r=graus*Math.PI/180,s=Math.abs(Math.sin(r)),k=Math.abs(Math.cos(r));
+  const w=Math.round(cv.width*k+cv.height*s),h=Math.round(cv.width*s+cv.height*k);
+  const nova=document.createElement('canvas');nova.width=w;nova.height=h;
+  const g=nova.getContext('2d',{willReadFrequently:true});
+  g.fillStyle='#fff';g.fillRect(0,0,w,h);g.translate(w/2,h/2);g.rotate(r);
+  g.drawImage(cv,-cv.width/2,-cv.height/2);
+  return {cv:nova,g,w,h};
+}
+// quantas casas têm número na coluna certa: mede se a foto foi lida no lado certo
+const pontos=grade=>grade.reduce((t,l)=>t+l.filter((n,c)=>n&&Math.floor((n-1)/15)===c).length,0);
 // Desenha só o número, preto no branco, para o leitor.
-function recorte(n,w){
+function recorte(n,w){ // w: largura da imagem de onde vieram os pontos
   const larg=n.x1-n.x0+1,alt=n.y1-n.y0+1,k=48/alt,m=20;
   const pequeno=document.createElement('canvas');pequeno.width=larg;pequeno.height=alt;
   const g=pequeno.getContext('2d'),img=g.createImageData(larg,alt);
@@ -110,10 +135,10 @@ async function reduzir(arquivo){
   const k=Math.min(1,1600/Math.max(foto.width,foto.height));
   const cv=document.createElement('canvas');
   cv.width=Math.round(foto.width*k);cv.height=Math.round(foto.height*k);
-  const g=cv.getContext('2d',{willReadFrequently:true});g.filter='grayscale(1)';
+  const g=cv.getContext('2d');g.filter='grayscale(1)';
   g.drawImage(foto,0,0,cv.width,cv.height);
   foto.close();
-  return {g,w:cv.width,h:cv.height};
+  return cv;
 }
 const campos=()=>[...$('grade-papel').querySelectorAll('input')];
 function gradeDigitada(){
@@ -149,14 +174,25 @@ async function lerFoto(arquivo){
   $('status-foto').textContent='Lendo a foto... se preferir, já vá digitando.';
   try{
     const [w,cv]=await Promise.all([preparar(),reduzir(arquivo)]);
-    const {altura,numeros}=acharNumeros(manchas(cv.g,cv.w,cv.h)),achados=[];
-    for(const [i,n] of numeros.entries()){
-      const {data}=await w.recognize(recorte(n,cv.w));
-      if(minha!==leitura) return;
-      achados.push({n:Number(data.text.trim()),x:(n.x0+n.x1)/2,y:(n.y0+n.y1)/2});
-      $('status-foto').textContent=`Lendo a foto: ${Math.round((i+1)/numeros.length*100)}%. Se preferir, já vá digitando.`;
+    let melhor=null;
+    // em pé primeiro; só tenta deitada ou de cabeça para baixo se ler pouco
+    for(const [volta,lado] of [0,90,-90,180].entries()){
+      if(volta) $('status-foto').textContent='Virando a foto para ler melhor...';
+      const virada=girar(cv,lado);
+      const torta=inclinacao(acharNumeros(manchas(virada.g,virada.w,virada.h)).digitos);
+      const reta=Math.abs(torta)>1?girar(cv,lado-torta):virada;
+      const {altura,numeros}=acharNumeros(manchas(reta.g,reta.w,reta.h)),achados=[];
+      for(const [i,n] of numeros.entries()){
+        const {data}=await w.recognize(recorte(n,reta.w));
+        if(minha!==leitura) return;
+        achados.push({n:Number(data.text.trim()),x:(n.x0+n.x1)/2,y:(n.y0+n.y1)/2});
+        if(!volta) $('status-foto').textContent=`Lendo a foto: ${Math.round((i+1)/numeros.length*100)}%. Se preferir, já vá digitando.`;
+      }
+      const lida=arrumarLidos(achados,altura);
+      if(!melhor||pontos(lida)>pontos(melhor)) melhor=lida;
+      if(pontos(melhor)>=18) break;
     }
-    const grade=arrumarLidos(achados,altura).flat();
+    const grade=melhor.flat();
     grade.splice(12,1);
     // não apaga o que a pessoa digitou enquanto a foto era lida
     campos().forEach((i,k)=>{if(!i.value) i.value=grade[k]});

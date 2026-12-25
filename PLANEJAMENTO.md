@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-A leitura falhou na foto real do dono (molduras em volta de cada número). Refeita: acha cada número e lê um por um; na mesma foto acertou 24 de 24. Aguardando novo teste. Próxima: onda 5.
+Leitura da foto passou a endireitar a imagem (torta, deitada ou de cabeça para baixo). Na foto da cartela de papel do dono e em 12 variações simuladas leu 23 ou 24 de 24. Aguardando novo teste no celular. Próxima: onda 5.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 
