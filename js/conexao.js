@@ -216,12 +216,6 @@ function pintarCartela(){
     const saiu=new Set(jogo.pedras);
     jogador.marcas=cartela(jogador.codigo).flat().filter(n=>saiu.has(n));guardar();
   }
-  // sem conexão não dá para saber se acabou: a troca fica liberada, com confirmação
-  const troca=!vivo||rodadaAcabou(jogo.forma,jogo.meta,jogo.pedras,jogo.vencedores);
-  $('limpar').hidden=auto&&!troca;
-  $('limpar').textContent=troca?'Limpar e pegar cartela nova':'Limpar marcas';
-  $('limpar').dataset.troca=troca?'sim':'';
-  $('mostrar').textContent=vivo?'Bati!':'Bati! Mostrar para conferir';
   desenharCartelaJogador(auto);
   if(!vivo){
     $('info').textContent=temRede()?'Sem conexão com o organizador.':'';

@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-Publicado a pedido do dono: sem marcação automática o jogador não vê a última pedra; quem narra vê só "Tem N na fina" (cartelas por uma pedra ou completas e ainda não declaradas), sem nomes. Aguardando teste, junto com a troca de cartela.
+A pedido do dono, o botão "Limpar ou trocar cartela" sempre pergunta: manter a mesma ou pegar uma nova (antes só oferecia a nova ao fim da rodada). Com a rodada em andamento aparece um aviso, mas a troca é permitida. Aguardando teste.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

@@ -86,8 +86,7 @@ function abrirCartelaOrganizador(){
     });
   }
   $('mostrar').hidden=true;$('sair').hidden=true;
-  $('limpar').hidden=!rodadaAcabou(r.forma,r.meta,r.pedras,r.vencedores??[]);
-  $('limpar').textContent='Limpar e pegar cartela nova';
+  $('limpar').hidden=false;
   // na marcação na mão o botão aparece sempre, para não entregar a batida
   $('trocar-papel').hidden=false;
   $('volta-globo').hidden=false;$('bati-org').hidden=auto&&!res.ganhou;
@@ -138,17 +137,29 @@ function usarCartela(codigo){
 function trocarMinha(codigo){
   festa.minha=codigo;delete rodada().minhas;salvar();abrirCartelaOrganizador();
 }
+// limpar sempre pergunta: mesma cartela ou outra
+function escolherCartela(emAndamento,manter,nova){
+  $('troca-texto').textContent=emAndamento?'A rodada ainda está em andamento.':'Limpar a cartela:';
+  const d=$('troca');
+  d.returnValue='';
+  d.onclose=()=>{if(d.returnValue==='manter')manter();if(d.returnValue==='nova')nova()};
+  d.showModal();
+}
+const emAndamento=(forma,meta,pedras,vencedores)=>!rodadaAcabou(forma,meta,pedras,vencedores);
 $('limpar').onclick=()=>{
-  if($('volta-globo').hidden===false) // organizador
-    return confirmar('Limpar e pegar uma cartela nova?',()=>trocarMinha(novoCodigo()));
-  if(!$('limpar').dataset.troca)
-    return confirmar('Limpar todas as marcas?',()=>{jogador.marcas=[];guardar();abrirCartelaJogador()});
-  const pergunta=conectado()?'Limpar e pegar uma cartela nova?':'Só troque se a rodada terminou. Limpar e pegar outra cartela?';
-  confirmar(pergunta,()=>{
-    // quem joga com papel fotografa a próxima
-    if(dePapel(jogador.codigo)) abrirPapel(usarCartela,abrirCartelaJogador);
-    else usarCartela(novoCodigo());
-  });
+  if($('volta-globo').hidden===false){ // organizador que também joga
+    const r=rodada();
+    return escolherCartela(emAndamento(r.forma,r.meta,r.pedras,r.vencedores??[]),
+      ()=>{delete rodada().minhas;salvar();abrirCartelaOrganizador()},
+      ()=>trocarMinha(novoCodigo()));
+  }
+  escolherCartela(conectado()&&emAndamento(jogo.forma,jogo.meta,jogo.pedras,jogo.vencedores),
+    ()=>{jogador.marcas=[];guardar();abrirCartelaJogador()},
+    ()=>{
+      // quem joga com papel fotografa a próxima
+      if(dePapel(jogador.codigo)) abrirPapel(usarCartela,abrirCartelaJogador);
+      else usarCartela(novoCodigo());
+    });
 };
 $('sair').onclick=()=>confirmar('Sair da festa? Esta cartela será apagada.',()=>{sairDaConexao();jogador=null;guardar();inicio()});
 

@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
-<link rel="stylesheet" href="css/app.css?v=18">
+<link rel="stylesheet" href="css/app.css?v=19">
 </head>
 <body>
 <main>
@@ -91,7 +91,7 @@
   <div id="grade" class="cartela"></div>
   <button id="bati-org">Bati!</button>
   <button id="mostrar">Bati! Mostrar para conferir</button>
-  <button id="limpar" class="leve">Limpar marcas</button>
+  <button id="limpar" class="leve">Limpar ou trocar cartela</button>
   <button id="sair" class="leve">Sair da festa</button>
   <button id="trocar-papel" class="leve">Usar cartela de papel</button>
   <button id="volta-globo" class="leve">Voltar ao globo</button>
@@ -153,6 +153,14 @@
     <button>Fechar</button>
   </form>
 </dialog>
+<dialog id="troca">
+  <form method="dialog">
+    <p id="troca-texto"></p>
+    <button value="manter">Limpar e manter a mesma</button>
+    <button value="nova">Limpar e pegar cartela nova</button>
+    <button value="cancelar" class="leve">Cancelar</button>
+  </form>
+</dialog>
 <dialog id="dialogo">
   <form method="dialog">
     <p id="pergunta"></p>
@@ -160,19 +168,19 @@
     <button value="sim">Confirmar</button>
   </form>
 </dialog>
-<script src="js/jogo.js?v=18"></script>
-<script src="js/globo.js?v=18"></script>
-<script src="js/cartela.js?v=18"></script>
-<script src="js/vendor/qrcode.js?v=18"></script>
-<script src="js/vendor/jsQR.js?v=18"></script>
-<script src="js/vendor/peerjs.js?v=18"></script>
-<script src="js/vendor/mqtt.js?v=18"></script>
-<script src="js/ponte.js?v=18"></script>
-<script src="js/conexao.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
-<script src="js/foto.js?v=18"></script>
-<script src="js/cartelas-tela.js?v=18"></script>
-<script src="js/extras.js?v=18"></script>
+<script src="js/jogo.js?v=19"></script>
+<script src="js/globo.js?v=19"></script>
+<script src="js/cartela.js?v=19"></script>
+<script src="js/vendor/qrcode.js?v=19"></script>
+<script src="js/vendor/jsQR.js?v=19"></script>
+<script src="js/vendor/peerjs.js?v=19"></script>
+<script src="js/vendor/mqtt.js?v=19"></script>
+<script src="js/ponte.js?v=19"></script>
+<script src="js/conexao.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
+<script src="js/foto.js?v=19"></script>
+<script src="js/cartelas-tela.js?v=19"></script>
+<script src="js/extras.js?v=19"></script>
 <script>abrir()</script>
 </body>
 </html>
