@@ -1,7 +1,7 @@
 # Bingo (nome provisório) — Planta do projeto
 
 ## Estado atual
-A pedido do dono, o botão "Limpar ou trocar cartela" sempre pergunta: manter a mesma ou pegar uma nova (antes só oferecia a nova ao fim da rodada). Com a rodada em andamento aparece um aviso, mas a troca é permitida. Aguardando teste.
+A pedido do dono, o botão "Limpar ou trocar cartela" sempre pergunta: manter a mesma ou pegar uma nova (antes só oferecia a nova ao fim da rodada). Com a rodada em andamento aparece o aviso "a rodada ainda não foi encerrada", mas a troca é permitida. Aguardando teste.
 
 Repositório: github.com/Treinadorlala/App-bingo (público). Publicação: GitHub Pages, branch main, raiz; endereço esperado https://treinadorlala.github.io/App-bingo/ (ativado).
 

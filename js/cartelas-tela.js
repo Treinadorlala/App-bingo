@@ -139,7 +139,8 @@ function trocarMinha(codigo){
 }
 // limpar sempre pergunta: mesma cartela ou outra
 function escolherCartela(emAndamento,manter,nova){
-  $('troca-texto').textContent=emAndamento?'A rodada ainda está em andamento.':'Limpar a cartela:';
+  $('troca-texto').textContent=emAndamento?'Atenção: a rodada ainda não foi encerrada!':'Limpar a cartela:';
+  $('troca-texto').className=emAndamento?'bateu':'';
   const d=$('troca');
   d.returnValue='';
   d.onclose=()=>{if(d.returnValue==='manter')manter();if(d.returnValue==='nova')nova()};
